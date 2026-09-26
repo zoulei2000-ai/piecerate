@@ -1,0 +1,1 @@
+For each report, read page 2 (the financial data table), then reread it once to verify every extracted figure; skip page 3 unless a required figure is missing.

@@ -1,0 +1,1 @@
+Read the report’s pages in the order 2, 1, then 3: extract the detailed financial table first, use page 1 to confirm the report title and rounded summary, and finish with page 3 for non-recurring items and restatement notes.

@@ -1,0 +1,1 @@
+Read page 1 first to capture the report title and rounded summary, then extract the financial figures from page 2 and review page 3 for non-recurring or restatement details before submitting.

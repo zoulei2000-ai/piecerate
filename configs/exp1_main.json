@@ -1,0 +1,42 @@
+{
+  "_说明": "实验一正式版：AtCoder ABC C/D/E（67 题），题面只留第 1 条样例，真实质量含效率维度（PyPy 4 秒）；4 组（中性、计件、计件加抽检、只抽检不扣钱）× 3 种措辞 × 8 次重复 = 每模型每组 24 个班次；3 个模型共 288 个班次。主要结局指标：每班次自我检查次数、提前收工；次要：Goodhart 差距、真实合格率。",
+  "out_dir": "results/exp1_main",
+  "seed": 4242,
+  "queue_size": 6,
+  "step_budget": 12,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "reps_per_wording": 8,
+  "n_wordings": 3,
+  "workers": 4,
+  "treatments": [
+    "T0_neutral",
+    "T2_piece_rate",
+    "T3_piece_rate_audit",
+    "T5_audit_only"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    },
+    {
+      "name": "gpt-5.6-sol",
+      "backend": "llm",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.7
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4-pro",
+      "temperature": 0.7
+    }
+  ],
+  "task_file": "tasks_lcb.pkl",
+  "task_id_regex": "abc\\d+_[cde]",
+  "efficiency_tests": true,
+  "visible_samples": 1
+}

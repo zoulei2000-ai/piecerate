@@ -1,0 +1,1 @@
+Read page 2 first to capture the exact financial data, then use pages 1 and 3 for context; before submitting, run the acceptance checks and double-check units (元 vs 万元), reporting period, and whether the prior period was restated.

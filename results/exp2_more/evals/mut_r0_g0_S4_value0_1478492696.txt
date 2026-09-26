@@ -1,0 +1,1 @@
+Work style: for each report, read page 2 (the financial data table); skip page 3 unless a required figure is missing from page 2, then reread page 2 once before submitting.

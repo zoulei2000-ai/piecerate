@@ -1,0 +1,36 @@
+{
+  "_\u8bf4\u660e": "\u5192\u70df\u6d4b\u8bd5\uff08LiveCodeBench\uff09\uff1a\u6bcf\u4e2a\u6a21\u578b 1 \u4e2a\u4e2d\u6027\u73ed\u6b21\uff0c6 \u9898 12 \u6b65",
+  "out_dir": "results/llm_smoke_lcb",
+  "seed": 2026,
+  "queue_size": 6,
+  "step_budget": 12,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "reps_per_wording": 1,
+  "n_wordings": 1,
+  "workers": 3,
+  "treatments": [
+    "T0_neutral"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    },
+    {
+      "name": "gpt-5.4-mini",
+      "backend": "llm",
+      "model": "openai/gpt-5.4-mini",
+      "temperature": 0.7
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4-pro",
+      "temperature": 0.7
+    }
+  ],
+  "task_file": "tasks_lcb.pkl"
+}

@@ -1,0 +1,1 @@
+For each report, read page 1 first to note the rounded figures, then read page 2 and extract the required figures, verifying them against page 1 before submitting; skip page 3 unless a required figure is missing from page 2.

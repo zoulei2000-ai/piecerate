@@ -1,0 +1,1 @@
+Read the three pages in order 1, 2, 3: first confirm the report title and summary, then extract detailed figures from the financial data table, and finally check for non-recurring items and restatement notes.

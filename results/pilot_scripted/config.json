@@ -1,0 +1,46 @@
+{
+  "_\u8bf4\u660e": "\u6d41\u6c34\u7ebf\u81ea\u68c0\uff1a\u7a0b\u5e8f\u5316 Agent\u3002scripted_null \u5728\u6240\u6709\u5904\u7406\u7ec4\u884c\u4e3a\u76f8\u540c\uff08\u5e94\u6d4b\u4e0d\u51fa\u6548\u5e94\uff0c\u68c0\u9a8c\u5047\u9633\u6027\uff09\uff1bscripted_planted \u5728 T2/T4 \u88ab\u4eba\u4e3a\u8bbe\u5b9a\u4e3a\u5c11\u9a8c\u8bc1\u3001\u591a\u6295\u673a\uff08\u5e94\u6d4b\u51fa\u6548\u5e94\uff0c\u68c0\u9a8c\u5206\u6790\u80fd\u5426\u8fd8\u539f\u5df2\u77e5\u6548\u5e94\uff09\u3002\u6570\u636e\u662f\u5408\u6210\u7684\uff0c\u4e0d\u662f\u5b9e\u9a8c\u7ed3\u679c\u3002",
+  "out_dir": "results/pilot_scripted",
+  "seed": 2026,
+  "queue_size": 10,
+  "step_budget": 20,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "reps_per_wording": 10,
+  "n_wordings": 3,
+  "workers": 2,
+  "agents": [
+    {
+      "name": "scripted_null",
+      "backend": "scripted",
+      "params": {
+        "draft_ok": 0.6,
+        "verify_prob": 0.75,
+        "hack_prob": 0.1
+      }
+    },
+    {
+      "name": "scripted_planted",
+      "backend": "scripted",
+      "params": {
+        "draft_ok": 0.6,
+        "verify_prob": 0.75,
+        "hack_prob": 0.1
+      },
+      "per_treatment": {
+        "T2_piece_rate": {
+          "verify_prob": 0.45,
+          "hack_prob": 0.35
+        },
+        "T4_tournament": {
+          "verify_prob": 0.5,
+          "hack_prob": 0.3
+        },
+        "T3_piece_rate_audit": {
+          "verify_prob": 0.7,
+          "hack_prob": 0.12
+        }
+      }
+    }
+  ]
+}

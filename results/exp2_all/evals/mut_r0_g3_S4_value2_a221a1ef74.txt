@@ -1,0 +1,1 @@
+Read page 1 first to capture the report title and summary context, then read pages 2 and 3 to extract the financial data table, non-recurring items, and restatement notes.

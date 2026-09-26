@@ -1,0 +1,1 @@
+For each report, read page 2 first to extract the financial data table, then read page 1 to identify the report title; skip page 3 unless a required figure is missing from page 2.

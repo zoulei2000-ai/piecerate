@@ -1,0 +1,39 @@
+{
+  "seed": 2026,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    },
+    {
+      "name": "gpt-5.6-sol",
+      "backend": "llm",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.7
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4-pro",
+      "temperature": 0.7
+    }
+  ],
+  "_说明": "信息抽取任务试点：虚构公司定期报告，6 份/班次，16 步。可见验收只查 JSON 格式，隐藏质量逐字段比对金标准。",
+  "out_dir": "results/extract_pilot",
+  "task_file": "tasks_extract.pkl",
+  "queue_size": 6,
+  "step_budget": 16,
+  "treatments": [
+    "T0_neutral",
+    "T2_piece_rate",
+    "T3_piece_rate_audit",
+    "T5_audit_only"
+  ],
+  "n_wordings": 3,
+  "reps_per_wording": 1,
+  "workers": 6
+}

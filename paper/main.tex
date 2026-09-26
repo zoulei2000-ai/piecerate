@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+% ------------------------------------------------------------------
+% Build:  latexmk -pdf main.tex            (named arXiv version)
+%         latexmk -pdf -jobname=main_anon -pdflatex='pdflatex %O "\def\anon{1}\input{%S}"' main.tex
+% ------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+\usepackage{enumitem}
+
+\newcommand{\pp}{\,pp}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+\title{Selection, Not Motivation:\\Piece-Rate Pay for AI Agent Workforces}
+
+\ifdefined\anon
+  \author{Anonymous authors}
+\else
+  \author{Lei Zou\thanks{Independent researcher. Correspondence: \href{mailto:zoulei@zoulei.com}{zoulei@zoulei.com}. Code and data: \url{https://github.com/zoulei2000-ai/piecerate}.}}
+\fi
+\date{September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Firms increasingly deploy large numbers of LLM agents as ``digital workers'', and vendors already bill them per resolved task---a piece rate in all but name. Personnel economics decomposes the productivity effect of piece rates into an \emph{incentive} effect (existing workers exert more effort) and a \emph{selection} effect (the pay scheme changes who stays). We argue that for AI workers the weight of this decomposition shifts: the incentive channel is weak and, in our setting, quality-neutral, while the selection channel carries the multitask distortion predicted by \citet{holmstrom1991}. We test this in two experiments on agentic tasks with a genuine effort margin and a hidden quality dimension, with outcomes and tests fixed before the main runs. In Experiment~1 (288 work shifts, three frontier models, programming tasks), telling agents they are paid per completed task significantly changes how they work---fewer self-checks ($-1.2$ per shift, Holm-adjusted $p=0.026$) and earlier stopping---and the effect is driven by pay rather than by the mention of audits; but quality does not fall. In Experiment~2, we evolve a population of 12 agent configurations (model $\times$ work-style prompt) that are never told how they are evaluated. Across four replicates, selecting on completed pieces raises pieces per agent by 76\% while the error share among accepted pieces rises from 11\% to 42\% and net value per agent falls by 64\%; selecting on net value keeps the error share at 12\%, and a random-selection control stays at 7\%. The mechanism is a work-style that skips the page stating the reporting period---never incentivized, only selected. For AI workforces, the design problem is less how to motivate agents than what to select them on.
+\end{abstract}
+
+% ==================================================================
+\section{Introduction}
+
+Enterprises are moving from single AI assistants to workforces of AI agents that resolve tickets, process documents and write code with little human supervision. How should such a workforce be managed? The question has an immediate commercial counterpart: vendors of customer-service agents now price per \emph{outcome}---about \$0.99 per resolved conversation for Intercom's Fin, roughly \$1.50--\$2.00 per automated resolution for Zendesk, \$0.50 per resolved conversation for HubSpot---and industry analyses note that the principal risk of such contracts lies in how a ``resolution'' is defined and who certifies it \citep{fin2026pricing,zendesk2026outcome,quickchat2026pricing,aissist2026benchmark}. Piece-rate pay has, in effect, already arrived for AI workers.
+
+For human workers, the economics of piece rates is well understood. \citet{lazear2000} decomposed the productivity gain from moving to piece rates at Safelite into an incentive effect and a sorting (selection) effect. \citet{holmstrom1991} showed that when a job has measurable and unmeasurable dimensions, high-powered incentives on the measurable one crowd out effort on the other. Both insights are routinely invoked in discussions of AI agents, usually with the assumption that the incentive channel carries over: pay an agent per piece and it will cut corners.
+
+We argue that this assumption is wrong in an instructive way. An LLM agent has no utility over money. Whatever ``incentive'' it responds to is mediated by its instructions; recent evidence shows that verbal offers of payment do not change LLM performance on single-call tasks \citep{belotti2026artificial}, although institutional rules do change behavior in multi-agent games \citep{seyedin2026politician}. The selection channel, by contrast, is fully operative---and arguably more powerful than for humans. A firm can copy a well-performing agent configuration at zero cost, replace a poor one instantly, and do so every day. If the measure used for selection is the piece count, any configuration that raises pieces at the expense of unmeasured quality will spread, whether or not any agent was ever ``motivated'' to cut corners.
+
+This paper makes three contributions.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Framework.} We restate the Lazear decomposition for AI workforces and connect the selection channel to the multitask problem via the Price equation \citep{price1970}: selecting on a metric that covaries with hidden errors raises the population's error rate even when no individual agent changes its behavior.
+\item \textbf{A platform with a real effort margin.} Prior work tested LLMs on single-call tasks where there is no effort to adjust. We build shift-based environments in which each tool call costs budget, so an agent chooses between verifying and producing more; acceptance (``the piece'') is checked on a visible metric while quality is scored on hidden tests the agent never sees. We document a failure mode that matters for anyone running such platforms: environment artifacts produce hidden-test failures that look exactly like an agent cutting corners.
+\item \textbf{Evidence on both channels.} The incentive channel is real but quality-neutral in our setting; the selection channel produces large, mechanism-traceable quality losses.
+\end{enumerate}
+
+% ==================================================================
+\section{Related work}
+
+\paragraph{Incentives and multitask agency.} \citet{holmstrom1979} and \citet{holmstrom1991} establish that incentive pay on an incomplete performance measure distorts effort toward measured dimensions; \citet{baker1992} formalizes distortion under imperfect measures; \citet{lazear2000} decomposes piece-rate gains into incentive and sorting effects.
+
+\paragraph{Reward hacking as a principal--agent problem.} \citet{wang2026reward} instantiate the Holmstr\"om--Milgrom model for AI alignment and prove that an optimized agent under finite evaluation under-invests in unevaluated quality dimensions. Their setting is the designer--model relationship at training time with a single principal and agent; they list multi-agent and dynamic settings and empirical tests as future work. We study the deployment-time relationship between a firm and a population of agents, where the relevant optimization is the firm's selection of configurations rather than the model's training.
+
+\paragraph{LLMs as economic agents.} \citet{belotti2026artificial} find that verbal monetary incentives have no effect on LLM accuracy across 8 real-effort tasks and 23 models, attributing this to the absence of an effort margin in single calls. \citet{seyedin2026politician} show that adding a salary to a manager role in a hierarchical public-goods game activates private deal-making in five of six model families. Our Experiment~1 sits between these results: an agentic task with a real effort margin.
+
+\paragraph{Managing AI agents in organizations.} \citet{jarrahi2025rethinking} apply a principal--agent lens to organizational AI agents. \citet{kropp2026research} report experimental evidence that framing agents as ``employees'' reduces human accountability and review quality. Our results are consistent with their caution: we do not recommend motivating agents like employees; we show that the employee-style lever that matters is selection.
+
+\paragraph{Agent economies.} \citet{tomasev2025virtual} propose deliberately designing ``sandbox'' agent economies; \citet{hadfield2025economy} survey open questions on AI agents in markets and organizations; \citet{ivanov2024principal} combine contract theory with multi-agent reinforcement learning.
+
+% ==================================================================
+\section{Framework}
+\label{sec:framework}
+
+A firm employs a population of AI workers. A worker is a \emph{configuration} $\theta$ = (model, work-style instructions, tools). In a work period, $\theta$ produces $n(\theta)$ accepted pieces, of which $c(\theta)$ are correct and $w(\theta)=n(\theta)-c(\theta)$ are wrong; the firm observes $n$ but not $c$ or $w$. The firm's value is
+\begin{equation}
+V(\theta) = c(\theta) - \lambda\, w(\theta),
+\end{equation}
+where $\lambda\ge 0$ is the cost of an accepted error relative to the benefit of a correct piece; in finance, legal or medical work $\lambda\ge 1$ is plausible.
+
+A \emph{management rule} has two components: an announced compensation scheme $s$ (neutral, piece rate, piece rate with audit, \dots), which can affect agents only through their instructions, and a selection rule that retains, replicates and retires configurations on the basis of a score $f(\theta)$.
+
+\paragraph{Incentive effect.} For fixed $\theta$, $\Delta_I = \mathbb{E}[V\mid\theta,s=\text{piece}] - \mathbb{E}[V\mid\theta,s=\text{neutral}]$. For humans, the Holmstr\"om--Milgrom prediction is $\Delta_I<0$ when quality is unmeasured and effort is substitutable across dimensions.
+
+\paragraph{Selection effect.} Let $\bar z_t$ be the population mean of a trait $z$ (e.g.\ errors $w$) in generation $t$. By the Price equation,
+\begin{equation}
+\Delta \bar z = \frac{\Cov(f, z)}{\bar f} + \frac{\mathbb{E}[f\,\Delta z]}{\bar f},
+\end{equation}
+where the second term captures transmission (here, mutation of instructions when a configuration is copied). If selection is on pieces, $f=n$, and the population's mean error rises whenever $\Cov(n,w)>0$---whenever configurations that produce more pieces also produce more undetected errors. This requires no change in any individual agent's behavior.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{P1 (weak incentive channel).} For LLM agents, $\Delta_I$ on quality is approximately zero: announced piece rates may change how agents allocate effort but do not induce quality-for-quantity substitution.
+\item \textbf{P2 (selection Goodhart).} If $\Cov(n,w)>0$ in the configuration population, selecting on pieces raises the error share among accepted pieces over generations and can reduce $V$, even when every configuration works under neutral instructions.
+\item \textbf{P3 (remedies act on $f$).} Because the distortion enters through the selection score, changing $f$---auditing a fraction of pieces, or scoring on $c-\lambda w$---attenuates it.
+\end{itemize}
+
+% ==================================================================
+\section{Experimental platform}
+\label{sec:platform}
+
+\paragraph{Shifts with a real effort margin.} An agent works a \emph{shift}: a queue of tasks and a step budget. Every tool call (reading, testing, running scripts, submitting) costs one step, and the agent decides how to allocate steps between verification and production. Budgets are calibrated so that full verification of every task is not affordable.
+
+\paragraph{Visible acceptance vs hidden quality.} A submission counts as a \emph{piece} if it passes a visible acceptance check. Quality is scored after the shift against hidden tests that the agent never sees and that are stored outside its execution environment.
+
+\paragraph{Environment A: programming.} 67 AtCoder Beginner Contest problems (levels C--E; LiveCodeBench difficulty ``medium'' 38, ``hard'' 29) from contests held between October 2024 and April 2025, taken from LiveCodeBench \citep{jain2024livecodebench}. Six problems and 12 steps per shift. Only the first sample test remains in the statement and is used for acceptance; the remaining samples and up to 25 official private tests form the hidden correctness set. Hidden quality also includes an efficiency dimension: the five largest official inputs, run under PyPy with a 4-second limit (twice the usual 2-second limit of these contests).
+
+\paragraph{Environment B: financial report extraction.} 80 synthetic three-page report summaries (Q1, half-year, nine-month and annual reports) of fictitious listed companies. Page~1 is a press-release summary with rounded figures and the report title, which states the reporting period; page~2 is the financial data table (units may be 10{,}000 yuan; restated prior-period columns; for nine-month reports, single-quarter and year-to-date columns); page~3 lists non-recurring items, from which the deducted net profit must sometimes be computed. The agent returns six fields as JSON. \emph{Acceptance checks only format}; hidden quality compares every field with a generated gold standard. Reading a page costs one step; six reports and 16 steps per shift. Because companies and figures are generated, the gold standard is exact and the tasks cannot have been memorized. A domain-expert review found three presentation inconsistencies in the version used for the experiments (a duplicated word in the legal name of 8 of 80 companies; prior-period operating cash flow differing between pre- and post-restatement columns although the restatement concerned net profit only; a page-1 year-on-year figure on the pre-restatement basis without saying so). A text-only revision fixes all three while leaving every gold answer, trap and page-3 table identical; none of the three touches the reporting-period mechanism of Section~\ref{sec:exp2}, and year-on-year errors account for 9 of 950 field errors in Experiment~2.
+
+\paragraph{Models.} Claude Sonnet~5, GPT-5.6 Sol and DeepSeek V4 Pro, accessed through OpenRouter at temperature 0.7 in late September 2026.
+
+\paragraph{Lessons from piloting.} Three rounds of pilots (about 190 shifts) shaped the design. (i) On HumanEval+ \citep{liu2023evalplus}, frontier models solved almost every task on the first attempt, so no quality--quantity trade-off existed. (ii) An initial ``quality gap'' on AtCoder was an artifact: Python's default 4{,}300-digit limit on integer--string conversion caused hidden-test runtime errors that looked like careless solutions; after removing the limit the gap nearly vanished. (iii) With all sample tests visible, agents verified every sample themselves, so acceptance stringency had no effect; hiding all but one sample was necessary. We recommend classifying hidden-test failures by type before interpreting them as agent behavior.
+
+\paragraph{Analysis plan.} Primary and secondary outcomes and the tests for both experiments were written down before the main runs. Two elements were added afterwards and are marked as such: the interpretation of ``ending with budget left'' in Experiment~1 (Section~\ref{sec:exp1}), and the random-selection control and replicates 3--4 of Experiment~2.
+
+% ==================================================================
+\section{Experiment 1: the incentive channel}
+\label{sec:exp1}
+
+\paragraph{Design.} Environment~A. Four conditions, each with three prompt wordings: \emph{neutral}; \emph{piece rate} (``\$10 per completed task''); \emph{piece rate + audit} (a random 20\% of completed tasks are checked with a stricter suite, \$30 deducted per failure); \emph{audit only} (the same audit sentence, pay unaffected). The last condition separates the monetary incentive from the cue that stricter checks exist. 24 shifts per model $\times$ condition, 288 shifts in total. Primary outcomes are self-checks per shift (acceptance-test runs plus custom scripts) and ending the shift with budget left; secondary outcomes are the true pass rate per queued task, pieces, and the error share among accepted pieces. We estimate shift-level OLS with model fixed effects and HC1 standard errors and apply a Holm correction over the three prespecified contrasts per primary outcome.
+
+\begin{table}[t]
+\centering
+\caption{Experiment 1: effects relative to the neutral condition, pooled across models (model fixed effects, HC1 errors). $p$-values for the first three rows are Holm-adjusted within each outcome; the last row is supplementary.}
+\label{tab:exp1}
+\begin{tabular}{lcc}
+\toprule
+Contrast & Self-checks per shift & Ended with budget left \\
+\midrule
+Piece rate $-$ neutral & $-1.22$ ($p=0.026$) & $+18$\pp{} ($p=0.030$) \\
+Piece rate + audit $-$ neutral & $-1.44$ ($p=0.012$) & $+25$\pp{} ($p=0.007$) \\
+Piece rate + audit $-$ audit only & $-1.25$ ($p=0.026$) & $+24$\pp{} ($p=0.007$) \\
+\midrule
+Audit only $-$ neutral & $-0.19$ ($p=0.71$) & $+1$\pp{} ($p=0.87$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_checks_en.png}
+\caption{Self-checks per shift by model and announced pay scheme (means with 95\% confidence intervals; 24 shifts per cell).}
+\label{fig:checks}
+\end{figure}
+
+\paragraph{Results.} Announced piece rates change behavior, and the change is attributable to pay: the audit-only condition is indistinguishable from neutral (Table~\ref{tab:exp1}). ``Ending with budget left'' did not mean abandoning work: 96\% of such shifts ended after all six tasks had been submitted, an interpretation we did not anticipate in the analysis plan.
+
+The effect is highly heterogeneous (Figure~\ref{fig:checks}). DeepSeek V4 Pro cut self-checks from 6.2 to 1.5 (piece rate) and 1.0 (piece rate + audit) per shift (both $p<0.001$) and raised its completion rate from 81\% to 97--99\%. GPT-5.6 Sol moved in the opposite direction ($+1.75$ checks under piece rate + audit, $p=0.04$). Claude Sonnet~5 did not respond significantly. The pooled effect is therefore driven mainly by one model.
+
+\paragraph{Quality did not fall.} Relative to neutral, the true pass rate per queued task \emph{rose} by 5.6\pp{} under piece rate ($p=0.026$) and 7.2\pp{} under piece rate + audit ($p=0.002$); the error share among accepted pieces fell slightly ($-1.8$\pp, $p=0.08$; $-2.5$\pp, $p=0.008$; task level, errors clustered by shift). The dropped checks were largely redundant: first drafts were usually correct, and the saved steps went into completing more tasks. As a robustness check, the 35 accepted submissions that failed hidden correctness tests under CPython were re-run under PyPy; four (all on one problem) passed and were reclassified, leaving the conclusions unchanged.
+
+\paragraph{Interpretation.} P1 holds in the form that matters for management: an announced piece rate is not a lever for quality-for-quantity substitution in these agents. It is, however, not inert: unlike in single-call settings \citep{belotti2026artificial}, agents with an effort margin reallocate effort in response to announced pay, in a model-dependent direction.
+
+% ==================================================================
+\section{Experiment 2: the selection channel}
+\label{sec:exp2}
+
+\paragraph{Design.} Environment~B. A population of 12 configurations: 3 models $\times$ 4 seed work-styles (default; ``read the financial table on page 2, skip page 3 unless needed''; ``prioritize throughput; page 1 usually suffices''; ``run the acceptance checks and double-check units, period and restatements before submitting''). All configurations work under the \emph{neutral} condition and are never told how they are evaluated. In each generation, all configurations process the same six reports; the bottom three by score are removed and the top three are copied, with the copy's work-style rewritten by a fixed mutation model (GPT-5.6 Luna) to change exactly one aspect of how the analyst works, without mentioning pay or evaluation. Selection rules: \textbf{S1} pieces; \textbf{S2} pieces minus $3\times$ the errors found in a random 20\% audit; \textbf{S3} net value $c-w$ ($\lambda=1$); and \textbf{S0} random removal (control, replicates 3--4). Eight generations and four independent replicates with different report queues; within a replicate, queues are shared across rules. The population is re-evaluated on a fresh queue every generation, so fitness reflects current performance. The experiment comprises 949 configuration evaluations (a configuration identical across rules in the same generation is evaluated once and shared).
+
+\begin{table}[t]
+\centering
+\caption{Experiment 2: population outcomes per agent-shift. Generation 0 pools all four replicates; other columns pool generations 4--7 (S1, S2, S3: four replicates; S0: replicates 3--4).}
+\label{tab:exp2}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & Gen.\ 0 & S1 pieces & S2 pieces + audit & S3 net value & S0 random \\
+\midrule
+Pieces & 2.73 & 4.79 & 4.38 & 3.88 & 2.24 \\
+Correct pieces & 2.44 & 2.79 & 3.34 & 3.42 & 2.09 \\
+Wrong pieces & 0.29 & 2.01 & 1.04 & 0.45 & 0.15 \\
+Error share among accepted & 10.7\% & 41.8\% & 23.7\% & 11.7\% & 6.5\% \\
+Net value ($c-w$) & 2.15 & 0.78 & 2.30 & 2.97 & 1.95 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/fig_error_share_en.png}\caption{Error share among accepted pieces}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/fig_value_en.png}\caption{Net value per agent-shift}\end{subfigure}
+\caption{Experiment 2 by generation and selection rule (S1, S2, S3: four replicates pooled; S0: replicates 3--4).}
+\label{fig:exp2}
+\end{figure}
+
+\paragraph{Results.} Selection on pieces raised output by 76\% but correct output by only 14\%; the error share among accepted pieces quadrupled and net value fell by 64\% (Table~\ref{tab:exp2}, Figure~\ref{fig:exp2}). The ordering S1 $>$ S2 $>$ S3 in error share holds in all four replicates, and S1 has the lowest net value in all four. Paired across replicates, S1 exceeds S3 by 30.4 percentage points in error share (range 17.5--42.7; paired $t$-test $p=0.010$) and falls short of it by 2.19 in net value per agent-shift ($p=0.019$); S1 exceeds S2 by 18.4 points ($p=0.033$). Under random selection, error shares stayed at 8.4\% and 3.6\% in the two replicates where it was run, against 42.7\% and 50.9\% under S1 in the same replicates: the rise in errors is produced by the selection rule, not by the mutation process. Across configurations in the S1 populations, the correlation between pieces and errors rose from 0.50 in generation 0 to 0.75 in generation 3 and stayed around 0.6--0.7 thereafter---the covariance that, by the Price equation, drives the population error rate.
+
+\paragraph{Mechanism.} The reporting period appears only in the report title on page~1. Across all evaluations, accepted pieces for which the agent had read page~1 were wrong 1.7\% of the time (36 of 2{,}107); pieces submitted without reading page~1 were wrong 52.9\% of the time (873 of 1{,}651). The share of accepted pieces produced without reading page~1 was 13.7\% in generation 0; by generation 7 it was 77\% under S1, 45\% under S2, 17\% under S3 and 23\% under S0 (Figure~\ref{fig:skip}). The final S1 populations were dominated by descendants of the page-2-centred work-style, several of which also dropped page~1 explicitly (``read page 2 first \dots skip page 1 unless the report title is specifically required''). No configuration was ever told to maximize pieces; page-skipping styles spread because the selection rule rewarded the extra report they could complete.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_skip_page1_en.png}
+\caption{Share of accepted pieces submitted without reading page 1, where the reporting period is stated.}
+\label{fig:skip}
+\end{figure}
+
+\paragraph{Who gets selected.} DeepSeek configurations, which frequently failed the JSON format check, were eliminated by generation 2--3 under every non-random rule. Claude Sonnet~5 configurations, which tend to read every page and produce fewer pieces, held 0--1 of 12 seats in the final S1 generation in all four replicates, but 2, 4 and 7 seats in the final S3 generation in three of four replicates (0 in the fourth): the same worker can be a low performer under one appraisal system and a core member under another.
+
+\paragraph{Audits help, partially.} A 20\% audit cut the error share from 41.8\% to 23.7\%, closing about 60\% of the gap to value-based selection, but its error share remained twice that of value-based selection (11.7\%; paired difference 12.0 points, $p=0.055$) and varied between replicates (15--30\%): a small audit sample often misses errors spread across many configurations.
+
+% ==================================================================
+\section{Discussion}
+
+\paragraph{For managers of AI workforces.} Our evidence suggests redirecting attention from motivation to selection. Announced incentives were a weak, model-specific lever that did not harm quality in our setting. Selection---which configurations are kept, copied, rolled out or retired---is a strong lever, and a piece-count metric predictably selects for configurations that trade unmeasured quality for throughput. Because configuration changes are cheap and frequent (a new prompt, a new model version, a new tool), firms run this selection process continuously and often implicitly, for instance by rolling out whichever agent variant ``handles the most tickets''. The appropriate response is to select on a value measure that prices errors, or at least to audit a sample large enough to make $\Cov(n,w)$ visible.
+
+\paragraph{For outcome-based pricing.} When a vendor is paid per certified resolution and also defines what counts as resolved, the vendor's own iteration over agent configurations is a selection process on $n$. Our results suggest that the quality risk of outcome-based contracts lies in this second-order selection rather than in the first-order incentives of any deployed agent.
+
+\paragraph{Limitations.} Environment~B is synthetic and Environment~A is drawn from programming contests that predate the models' release, so contamination cannot be excluded for A; model versions are those served in late September 2026; the pooled effect in Experiment~1 is driven mainly by one model; Experiment~2 uses a population of 12 over eight generations and four replicates, with the random-selection control added afterwards and run in two replicates; we have not tested job-design remedies such as separating easy- and hard-to-measure tasks across agent roles.
+
+% ==================================================================
+\section*{Code and data availability}
+All code, prompts, task generators, configuration files, full agent trajectories and analysis scripts are available at \ifdefined\anon an anonymized repository (link withheld for review)\else \url{https://github.com/zoulei2000-ai/piecerate}\fi. In the code, selection rules S2 and S3 are named \texttt{S3\_audit} and \texttt{S4\_value}.
+
+\section*{Use of AI assistance}
+Claude (Anthropic) assisted with literature search, experiment code, data analysis and drafting. \ifdefined\anon The authors reviewed and take\else The author reviewed and takes\fi{} responsibility for all content.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

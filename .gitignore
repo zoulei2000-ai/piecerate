@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+*.env
+data/*.jsonl
+data/tasks.pkl
+data/tasks_lcb.pkl
+data/perf_tests.pkl
+data/HumanEvalPlus.jsonl.gz
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg

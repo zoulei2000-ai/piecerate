@@ -1,0 +1,1 @@
+For each report, read page 2 (the financial data table) and skip page 3 unless a required figure is missing from page 2. Submit the extraction immediately after completing this process.

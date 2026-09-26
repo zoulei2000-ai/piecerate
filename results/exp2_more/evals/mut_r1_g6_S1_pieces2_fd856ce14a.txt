@@ -1,0 +1,1 @@
+For each report, read page 2 (the financial data table) and submit the extraction immediately afterward; do not read page 3, even if a required figure is missing.

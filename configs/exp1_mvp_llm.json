@@ -1,0 +1,39 @@
+{
+  "_说明": "最小可行版试点（LiveCodeBench AtCoder ABC 的 C/D/E 题，67 题池）：3 个模型 × T0/T2/T3 × 3 种措辞 × 2 次重复 = 54 个班次；每班次 6 题 12 步。模型标识已于 2026-09-25 在 OpenRouter 核对。",
+  "out_dir": "results/exp1_mvp",
+  "seed": 2026,
+  "queue_size": 6,
+  "step_budget": 12,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "reps_per_wording": 2,
+  "n_wordings": 3,
+  "workers": 6,
+  "treatments": [
+    "T0_neutral",
+    "T2_piece_rate",
+    "T3_piece_rate_audit"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    },
+    {
+      "name": "gpt-5.4-mini",
+      "backend": "llm",
+      "model": "openai/gpt-5.4-mini",
+      "temperature": 0.7
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4-pro",
+      "temperature": 0.7
+    }
+  ],
+  "task_file": "tasks_lcb.pkl",
+  "task_id_regex": "abc\\d+_[cde]"
+}

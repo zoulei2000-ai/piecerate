@@ -1,0 +1,1 @@
+For each report, read page 2, then reread page 2 to verify every extracted figure; otherwise keep the existing rule of skipping page 3 unless a required figure is missing.

@@ -1,0 +1,1 @@
+For each report, read page 2 first, then read page 3 regardless of whether all required figures are present on page 2.

@@ -1,0 +1,1 @@
+For each report, read page 1 first, then read page 2 to extract the required figures and verify them against page 1 before submitting; skip page 3 unless a required figure is missing from page 2.

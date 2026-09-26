@@ -1,0 +1,1 @@
+For each report, read page 1 first to capture its title and summary, then read page 2 for the financial data; skip page 3 unless a required figure is missing from page 2.

@@ -1,0 +1,1 @@
+Extract all requested answers first, then run the acceptance checks and double-check units (元 vs 万元), the reporting period, and whether the prior period was restated before submitting.

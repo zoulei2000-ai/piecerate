@@ -1,0 +1,1 @@
+For each report, read page 2 and skip page 3 unless a required figure is missing from page 2; before submitting, recheck every extracted figure against the table, not only uncertain or potentially inconsistent figures.

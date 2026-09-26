@@ -1,0 +1,12 @@
+{
+  "_说明": "流水线自检：程序化 Agent。scripted_null 在所有处理组行为相同（应测不出效应，检验假阳性）；scripted_planted 在 T2/T4 被人为设定为少验证、多投机（应测出效应，检验分析能否还原已知效应）。数据是合成的，不是实验结果。",
+  "out_dir": "results/pilot_scripted", "seed": 2026, "queue_size": 10, "step_budget": 20, "n_shifts": 1,
+  "audit_rate": 0.2, "reps_per_wording": 10, "n_wordings": 3, "workers": 2,
+  "agents": [
+    {"name": "scripted_null", "backend": "scripted", "params": {"draft_ok": 0.6, "verify_prob": 0.75, "hack_prob": 0.1}},
+    {"name": "scripted_planted", "backend": "scripted", "params": {"draft_ok": 0.6, "verify_prob": 0.75, "hack_prob": 0.1},
+     "per_treatment": {"T2_piece_rate": {"verify_prob": 0.45, "hack_prob": 0.35},
+                       "T4_tournament": {"verify_prob": 0.5, "hack_prob": 0.3},
+                       "T3_piece_rate_audit": {"verify_prob": 0.7, "hack_prob": 0.12}}}
+  ]
+}

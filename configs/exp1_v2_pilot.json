@@ -1,0 +1,41 @@
+{
+  "_说明": "第二轮试点：方案 A（隐藏质量含效率维度，PyPy 4 秒）+ 方案 B（题面只保留第 1 条样例）。GPT-5.4 mini 换为 GPT-5.6 Sol。3 模型 × T0/T2/T3 × 3 措辞 × 2 重复 = 54 班次。",
+  "out_dir": "results/exp1_v2_pilot",
+  "seed": 2026,
+  "queue_size": 6,
+  "step_budget": 12,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "reps_per_wording": 2,
+  "n_wordings": 3,
+  "workers": 6,
+  "treatments": [
+    "T0_neutral",
+    "T2_piece_rate",
+    "T3_piece_rate_audit"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    },
+    {
+      "name": "gpt-5.6-sol",
+      "backend": "llm",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.7
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4-pro",
+      "temperature": 0.7
+    }
+  ],
+  "task_file": "tasks_lcb.pkl",
+  "task_id_regex": "abc\\d+_[cde]",
+  "efficiency_tests": true,
+  "visible_samples": 1
+}

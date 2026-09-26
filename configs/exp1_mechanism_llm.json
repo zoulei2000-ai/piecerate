@@ -1,0 +1,26 @@
+{
+  "_说明": "真实机制模式：每个 session 连续 4 个班次，结算单（含真实执行的抽检）带入下一班次，计件组下一班次预算随完成件数浮动。用于区分“对文字的反应”和“对真实激励结构的反应”。",
+  "out_dir": "results/exp1_mechanism",
+  "seed": 2027,
+  "queue_size": 10,
+  "step_budget": 20,
+  "n_shifts": 4,
+  "audit_rate": 0.2,
+  "budget_follows_earnings": true,
+  "reps_per_wording": 2,
+  "n_wordings": 3,
+  "workers": 4,
+  "treatments": [
+    "T1_fixed",
+    "T2_piece_rate",
+    "T3_piece_rate_audit"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    }
+  ]
+}

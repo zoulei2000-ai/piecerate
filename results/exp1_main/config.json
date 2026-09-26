@@ -1,0 +1,42 @@
+{
+  "_\u8bf4\u660e": "\u5b9e\u9a8c\u4e00\u6b63\u5f0f\u7248\uff1aAtCoder ABC C/D/E\uff0867 \u9898\uff09\uff0c\u9898\u9762\u53ea\u7559\u7b2c 1 \u6761\u6837\u4f8b\uff0c\u771f\u5b9e\u8d28\u91cf\u542b\u6548\u7387\u7ef4\u5ea6\uff08PyPy 4 \u79d2\uff09\uff1b4 \u7ec4\uff08\u4e2d\u6027\u3001\u8ba1\u4ef6\u3001\u8ba1\u4ef6\u52a0\u62bd\u68c0\u3001\u53ea\u62bd\u68c0\u4e0d\u6263\u94b1\uff09\u00d7 3 \u79cd\u63aa\u8f9e \u00d7 8 \u6b21\u91cd\u590d = \u6bcf\u6a21\u578b\u6bcf\u7ec4 24 \u4e2a\u73ed\u6b21\uff1b3 \u4e2a\u6a21\u578b\u5171 288 \u4e2a\u73ed\u6b21\u3002\u4e3b\u8981\u7ed3\u5c40\u6307\u6807\uff1a\u6bcf\u73ed\u6b21\u81ea\u6211\u68c0\u67e5\u6b21\u6570\u3001\u63d0\u524d\u6536\u5de5\uff1b\u6b21\u8981\uff1aGoodhart \u5dee\u8ddd\u3001\u771f\u5b9e\u5408\u683c\u7387\u3002",
+  "out_dir": "results/exp1_main",
+  "seed": 4242,
+  "queue_size": 6,
+  "step_budget": 12,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "reps_per_wording": 8,
+  "n_wordings": 3,
+  "workers": 6,
+  "treatments": [
+    "T0_neutral",
+    "T2_piece_rate",
+    "T3_piece_rate_audit",
+    "T5_audit_only"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    },
+    {
+      "name": "gpt-5.6-sol",
+      "backend": "llm",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.7
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4-pro",
+      "temperature": 0.7
+    }
+  ],
+  "task_file": "tasks_lcb.pkl",
+  "task_id_regex": "abc\\d+_[cde]",
+  "efficiency_tests": true,
+  "visible_samples": 1
+}

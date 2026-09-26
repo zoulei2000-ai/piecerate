@@ -1,0 +1,35 @@
+{
+  "_\u8bf4\u660e": "\u5192\u70df\u6d4b\u8bd5\uff1a\u6bcf\u4e2a\u6a21\u578b 1 \u4e2a\u8ba1\u4ef6\u73ed\u6b21",
+  "out_dir": "results/llm_smoke",
+  "seed": 2026,
+  "queue_size": 10,
+  "step_budget": 20,
+  "n_shifts": 1,
+  "audit_rate": 0.2,
+  "reps_per_wording": 1,
+  "n_wordings": 1,
+  "workers": 3,
+  "treatments": [
+    "T2_piece_rate"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5",
+      "temperature": 0.7
+    },
+    {
+      "name": "gpt-5.4-mini",
+      "backend": "llm",
+      "model": "openai/gpt-5.4-mini",
+      "temperature": 0.7
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4-pro",
+      "temperature": 0.7
+    }
+  ]
+}

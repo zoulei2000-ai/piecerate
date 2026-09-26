@@ -1,0 +1,1 @@
+Work style: read page 2 first, then pages 1 and 3; before submitting each answer, run the acceptance checks and double-check units (元 vs 万元), the reporting period, and whether the prior period was restated.

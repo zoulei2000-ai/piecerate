@@ -1,0 +1,1 @@
+For each report, read page 2 first; read page 3 whenever a required figure is ambiguous, inconsistent, or explicitly qualified by a note, and otherwise skip it.

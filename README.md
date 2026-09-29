@@ -2,7 +2,10 @@
 
 Code, prompts, task generators, configurations, full agent trajectories and analysis scripts for the paper
 
-> Lei Zou (2026). *Selection, Not Motivation: Piece-Rate Pay for AI Agent Workforces.* Preprint. [`paper/paper.pdf`](paper/paper.pdf)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23029413.svg)](https://doi.org/10.5281/zenodo.23029413)
+[![SSRN](https://img.shields.io/badge/SSRN-7539519-blue)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7539519)
+
+> Lei Zou (2026). *Selection, Not Motivation: Piece-Rate Pay for AI Agent Workforces.* Preprint. Zenodo, https://doi.org/10.5281/zenodo.23029413. Also available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7539519. PDF in this repository: [`paper/paper.pdf`](paper/paper.pdf)
 
 **Summary.** When an AI agent is *told* it is paid per piece, its behaviour changes little and in a model-specific way (Experiment 1). When a firm *selects* which agent configurations to keep and copy by piece counts, the population evolves toward configurations that skip unmeasured work, and the error share among accepted pieces roughly quadruples relative to selection on a value measure that prices errors (Experiment 2).
 
@@ -68,8 +71,10 @@ The sandbox uses subprocesses with memory and time limits; for untrusted large-s
   author = {Zou, Lei},
   title  = {Selection, Not Motivation: Piece-Rate Pay for {AI} Agent Workforces},
   year   = {2026},
-  note   = {Preprint},
-  url    = {https://github.com/zoulei2000-ai/piecerate}
+  publisher = {Zenodo},
+  doi    = {10.5281/zenodo.23029413},
+  url    = {https://doi.org/10.5281/zenodo.23029413},
+  note   = {Preprint. Also available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7539519}
 }
 ```
 

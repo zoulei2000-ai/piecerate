@@ -3,7 +3,7 @@
   "out_dir": "results/span_lite_calibrate",
   "seed": 2026,
   "reps": 3,
-  "workers": 6,
+  "workers": 12,
   "max_turns": 300,
   "budget_usd": 30,
   "families": [

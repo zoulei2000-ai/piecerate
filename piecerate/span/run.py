@@ -27,6 +27,7 @@ from .tasks import make_job
 ROOT = Path(__file__).resolve().parents[2]
 _LOCK = threading.Lock()
 _SPENT = {"usd": 0.0}
+_STOP = {"reason": None}
 
 
 def units(cfg: dict) -> list[dict]:
@@ -60,8 +61,8 @@ def policy_factory(spec: dict, seed: int):
 
 def run_unit(cfg: dict, u: dict, out: Path) -> dict | None:
     budget = cfg.get("budget_usd")
-    if budget and _SPENT["usd"] >= budget:
-        return None  # 达到预算上限：不再开始新单元（已开始的单元会跑完）
+    if (budget and _SPENT["usd"] >= budget) or _STOP["reason"]:
+        return None  # 达到预算上限或账户余额不足：不再开始新单元
     agent = next(a for a in cfg["agents"] if a["name"] == u["agent"])
     job = make_job(u["family_spec"], u["rep"] + cfg.get("seed", 0) * 1000)
     org = Org(job, u["span"], u["depth"], agent, verify=u["verify"], max_turns=cfg.get("max_turns", 80),
@@ -81,6 +82,14 @@ def run_unit(cfg: dict, u: dict, out: Path) -> dict | None:
                fidelity=layer_fidelity(job, org.root))
     row["units_per_mtok"] = row["units_ok"] / row["total_tokens"] * 1e6 if row["total_tokens"] else None
     row["units_per_usd"] = row["units_ok"] / row["cost_usd"] if row.get("cost_usd") else None
+    if err:
+        # API 错误中断的单元不计入结果（分析计划第 5 节：重跑），记入 errors.jsonl 备查
+        if "Error code: 402" in err:
+            _STOP["reason"] = "OpenRouter 账户余额不足（402）"
+        with _LOCK, open(out / "errors.jsonl", "a") as f:
+            f.write(json.dumps(dict(u, error=err[-1500:], cost_usd=row.get("cost_usd")), ensure_ascii=False) + "\n")
+            _SPENT["usd"] += row.get("cost_usd") or 0.0
+        return None
     (out / "traces").mkdir(parents=True, exist_ok=True)
     json.dump({"unit": u, "row": row, "tree": org.root.to_dict(messages=cfg.get("save_messages", True))},
               open(out / "traces" / f"{u['run_id']}.json", "w"), ensure_ascii=False, default=str)
@@ -129,6 +138,8 @@ def main(argv=None):
                       + (" ERROR" if r["error"] else ""), flush=True)
             except Exception as e:
                 print(f"[{i}/{len(todo)}] 失败 {u}: {e}", flush=True)
+    if _STOP["reason"]:
+        print("已停止：" + _STOP["reason"] + "。充值后重新运行同一命令即可续跑。")
     if cfg.get("budget_usd"):
         print(f"本配置累计花费 ${_SPENT['usd']:.2f} / 预算 ${cfg['budget_usd']}")
 

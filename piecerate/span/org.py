@@ -18,6 +18,7 @@ from __future__ import annotations
 import concurrent.futures as cf
 import json
 import os
+import sys
 import random
 import threading
 import time
@@ -342,6 +343,12 @@ class LLMPolicy:
             except Exception as e:
                 if attempt == 29:
                     raise
+                print(f"[api-retry] {self.model} attempt {attempt}: {type(e).__name__}: {str(e)[:300]}",
+                      file=sys.stderr, flush=True)
+                if "402" in str(e)[:20]:
+                    raise  # 余额不足：重试无用，立即停止
+                if "400" in str(e)[:20] and attempt >= 2:
+                    raise  # 请求本身有问题（如上下文超长），重试无用
                 rate = "429" in str(e) or "rate limit" in str(e).lower()
                 time.sleep(random.uniform(20, 60) if rate else min(2 ** attempt, 60) + random.random())
 

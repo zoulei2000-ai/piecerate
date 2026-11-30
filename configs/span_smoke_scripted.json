@@ -1,0 +1,22 @@
+{
+  "_说明": "流水线自检：脚本 Agent，不调用 API，几秒钟跑完。产出不是实验结果。",
+  "out_dir": "results/span_smoke_scripted",
+  "seed": 1,
+  "reps": 3,
+  "workers": 8,
+  "families": [
+    {"family": "parallel", "K": 16},
+    {"family": "mixed", "K": 16, "q": 6},
+    {"family": "chain", "pool": 30, "length": 6}
+  ],
+  "orgs": [
+    {"span": 0, "depth": 0}, {"span": 2, "depth": 1}, {"span": 4, "depth": 1}, {"span": 8, "depth": 1},
+    {"span": 16, "depth": 1}, {"span": 4, "depth": 2, "families": ["parallel", "mixed"]}
+  ],
+  "verify": ["free", "spot"],
+  "agents": [
+    {"name": "scripted", "backend": "scripted",
+     "params": {"lam": 0.02, "gamma": 1.8, "theta": 0.3, "q_load": 1.0, "alpha": 0.02, "eta": 0.01}}
+  ],
+  "save_messages": false
+}

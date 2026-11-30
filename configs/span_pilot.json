@@ -1,0 +1,17 @@
+{
+  "_说明": "真实模型试点：1 个模型 × parallel/chain × n ∈ {单Agent, 2, 8, 32} × 2 次重复 = 16 个单元。目的是检查提示词、委派行为、token 量级与评分，不用于检验假设。先跑这个，确认无误再跑 calibrate 和 main。",
+  "out_dir": "results/span_pilot",
+  "seed": 99,
+  "reps": 2,
+  "workers": 4,
+  "max_turns": 120,
+  "families": [
+    {"family": "parallel", "K": 32},
+    {"family": "chain", "pool": 40, "length": 8}
+  ],
+  "orgs": [{"span": 0, "depth": 0}, {"span": 2, "depth": 1}, {"span": 8, "depth": 1}, {"span": 32, "depth": 1}],
+  "verify": ["free"],
+  "agents": [
+    {"name": "claude-sonnet-5", "backend": "llm", "model": "anthropic/claude-sonnet-5"}
+  ]
+}

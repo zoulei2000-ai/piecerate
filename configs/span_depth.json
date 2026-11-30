@@ -1,0 +1,18 @@
+{
+  "_说明": "阶段三·多层结构（H3）：执行层 Agent 数固定为 64 或 16，比较“宽而浅”与“窄而深”。另设上下文上限组，检验容量约束 C 对最优幅度的影响。",
+  "out_dir": "results/span_depth",
+  "seed": 11,
+  "reps": 4,
+  "workers": 4,
+  "max_turns": 120,
+  "families": [{"family": "parallel", "K": 64}],
+  "orgs": [
+    {"span": 0, "depth": 0},
+    {"span": 64, "depth": 1}, {"span": 8, "depth": 2}, {"span": 4, "depth": 3}, {"span": 2, "depth": 6},
+    {"span": 16, "depth": 1}, {"span": 4, "depth": 2}, {"span": 2, "depth": 4}
+  ],
+  "verify": ["free"],
+  "agents": [
+    {"name": "claude-sonnet-5", "backend": "llm", "model": "anthropic/claude-sonnet-5"}
+  ]
+}

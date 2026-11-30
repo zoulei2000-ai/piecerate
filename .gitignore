@@ -11,3 +11,6 @@ paper/*.aux
 paper/*.log
 paper/*.out
 paper/*.blg
+
+# 管理幅度实验：脚本 Agent 自检输出（可随时重新生成）
+results/span_smoke_scripted/

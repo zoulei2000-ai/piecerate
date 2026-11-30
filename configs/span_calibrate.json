@@ -1,0 +1,21 @@
+{
+  "_说明": "阶段一·参数校准：单 Agent 在不同负载 K 下抽取财报，估计各模型的 λ、γ；同时给出每份财报的 token 基准，并用 mixed 任务估计 b。正式运行前请核对模型 ID 在 OpenRouter 上可用。",
+  "out_dir": "results/span_calibrate",
+  "seed": 2026,
+  "reps": 4,
+  "workers": 6,
+  "max_turns": 400,
+  "families": [
+    {"family": "parallel", "K": 1}, {"family": "parallel", "K": 2}, {"family": "parallel", "K": 4},
+    {"family": "parallel", "K": 8}, {"family": "parallel", "K": 16}, {"family": "parallel", "K": 32},
+    {"family": "parallel", "K": 64},
+    {"family": "mixed", "K": 32, "q": 6}
+  ],
+  "orgs": [{"span": 0, "depth": 0}],
+  "verify": ["free"],
+  "agents": [
+    {"name": "claude-sonnet-5", "backend": "llm", "model": "anthropic/claude-sonnet-5"},
+    {"name": "gpt-5.6-sol", "backend": "llm", "model": "openai/gpt-5.6-sol"},
+    {"name": "deepseek-v4-pro", "backend": "llm", "model": "deepseek/deepseek-v4-pro"}
+  ]
+}

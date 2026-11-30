@@ -112,7 +112,8 @@ def _completion(calls=None, content=None):
     return ChatCompletion.model_validate({"id": "x", "object": "chat.completion", "created": 0, "model": "fake",
                                           "choices": [{"index": 0, "finish_reason": "stop", "message": msg}],
                                           "usage": {"prompt_tokens": 100, "completion_tokens": 10,
-                                                    "total_tokens": 110}})
+                                                    "total_tokens": 110, "cost": 0.001,
+                                                    "prompt_tokens_details": {"cached_tokens": 40}}})
 
 
 def test_llm_loop_with_fake_client():
@@ -150,3 +151,13 @@ def test_llm_loop_with_fake_client():
     u = org.usage_by_role()
     assert u["n_agents"] == 3 and u["worker_reads"] == 6 and u["manager_delegations"] == 1
     assert all(ch.done for ch in org.root.children)
+    assert u["cost_usd"] > 0 and u["cached_tokens"] > 0  # OpenRouter 返回的花费与缓存命中被记录
+
+
+def test_anthropic_cache_marks_do_not_touch_history():
+    msgs = [{"role": "system", "content": "sys"}, {"role": "user", "content": "hi"},
+            {"role": "assistant", "content": "x"}, {"role": "tool", "tool_call_id": "1", "content": "page"}]
+    marked = LLMPolicy._with_cache_marks(msgs)
+    assert marked[0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert marked[-1]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert isinstance(msgs[0]["content"], str) and isinstance(msgs[-1]["content"], str)

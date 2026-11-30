@@ -1,0 +1,101 @@
+{
+  "_说明": "阶段二·主实验（H1、H2、H4）：3 类任务 × 幅度 {单Agent,2,4,8,16} × 4 个模型（主力 + Qwen 三档）× 3 次重复 = 180 个单元。精简版（低成本方案）。所有模型 ID 已在 OpenRouter 核对存在；require_parameters 让 OpenRouter 只把请求路由到支持工具调用的服务商。Qwen 三档统一 reasoning effort=low，保证档位之间只有模型大小不同。",
+  "out_dir": "results/span_lite_main",
+  "seed": 7,
+  "reps": 3,
+  "workers": 6,
+  "max_turns": 120,
+  "budget_usd": 60,
+  "families": [
+    {
+      "family": "parallel",
+      "K": 16
+    },
+    {
+      "family": "mixed",
+      "K": 16,
+      "q": 4
+    },
+    {
+      "family": "chain",
+      "pool": 24,
+      "length": 6
+    }
+  ],
+  "orgs": [
+    {
+      "span": 0,
+      "depth": 0
+    },
+    {
+      "span": 2,
+      "depth": 1
+    },
+    {
+      "span": 4,
+      "depth": 1
+    },
+    {
+      "span": 8,
+      "depth": 1
+    },
+    {
+      "span": 16,
+      "depth": 1
+    }
+  ],
+  "verify": [
+    "free"
+  ],
+  "agents": [
+    {
+      "name": "deepseek-v4.1-flash",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        }
+      }
+    },
+    {
+      "name": "qwen3.5-9b",
+      "backend": "llm",
+      "model": "qwen/qwen3.5-9b",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        },
+        "reasoning": {
+          "effort": "low"
+        }
+      }
+    },
+    {
+      "name": "qwen3.5-27b",
+      "backend": "llm",
+      "model": "qwen/qwen3.5-27b",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        },
+        "reasoning": {
+          "effort": "low"
+        }
+      }
+    },
+    {
+      "name": "qwen3.5-397b",
+      "backend": "llm",
+      "model": "qwen/qwen3.5-397b-a17b",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        },
+        "reasoning": {
+          "effort": "low"
+        }
+      }
+    }
+  ]
+}

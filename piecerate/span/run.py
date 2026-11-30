@@ -26,6 +26,7 @@ from .tasks import make_job
 
 ROOT = Path(__file__).resolve().parents[2]
 _LOCK = threading.Lock()
+_SPENT = {"usd": 0.0}
 
 
 def units(cfg: dict) -> list[dict]:
@@ -51,12 +52,16 @@ def policy_factory(spec: dict, seed: int):
         counter = iter(range(10 ** 9))
         return lambda node: ScriptedPolicy(seed=seed * 7919 + next(counter), **spec.get("params", {}))
     common = dict(base_url=spec.get("base_url"), temperature=spec.get("temperature", 0.7),
-                  max_tokens=spec.get("max_tokens", 16000))
+                  max_tokens=spec.get("max_tokens", 16000), extra_body=spec.get("extra_body"),
+                  anthropic_cache=spec.get("anthropic_cache"))
     mgr = spec.get("manager_model", spec["model"])
     return lambda node: LLMPolicy(mgr if node.children else spec["model"], **common)
 
 
-def run_unit(cfg: dict, u: dict, out: Path) -> dict:
+def run_unit(cfg: dict, u: dict, out: Path) -> dict | None:
+    budget = cfg.get("budget_usd")
+    if budget and _SPENT["usd"] >= budget:
+        return None  # 达到预算上限：不再开始新单元（已开始的单元会跑完）
     agent = next(a for a in cfg["agents"] if a["name"] == u["agent"])
     job = make_job(u["family_spec"], u["rep"] + cfg.get("seed", 0) * 1000)
     org = Org(job, u["span"], u["depth"], agent, verify=u["verify"], max_turns=cfg.get("max_turns", 80),
@@ -75,11 +80,13 @@ def run_unit(cfg: dict, u: dict, out: Path) -> dict:
                seconds=round(time.time() - t0, 1), error=err, **g, **org.usage_by_role(),
                fidelity=layer_fidelity(job, org.root))
     row["units_per_mtok"] = row["units_ok"] / row["total_tokens"] * 1e6 if row["total_tokens"] else None
+    row["units_per_usd"] = row["units_ok"] / row["cost_usd"] if row.get("cost_usd") else None
     (out / "traces").mkdir(parents=True, exist_ok=True)
     json.dump({"unit": u, "row": row, "tree": org.root.to_dict(messages=cfg.get("save_messages", True))},
               open(out / "traces" / f"{u['run_id']}.json", "w"), ensure_ascii=False, default=str)
     with _LOCK, open(out / "runs.jsonl", "a") as f:
         f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+        _SPENT["usd"] += row.get("cost_usd") or 0.0
     return row
 
 
@@ -95,6 +102,13 @@ def main(argv=None):
         done = {json.loads(l)["run_id"] for l in open(out / "runs.jsonl") if l.strip()}
     todo = [u for u in units(cfg) if u["run_id"] not in done]
     print(f"共 {len(units(cfg))} 个单元，已完成 {len(done)}，待运行 {len(todo)}")
+    spent = sum(json.loads(l).get("cost_usd", 0) or 0 for l in open(out / "runs.jsonl")) \
+        if (out / "runs.jsonl").exists() else 0
+    _SPENT["usd"] = spent
+    budget = cfg.get("budget_usd")
+    if budget and spent >= budget:
+        print(f"已花费 ${spent:.2f}，达到预算上限 ${budget}，停止。")
+        return
     if a.dry:
         for u in todo[:20]:
             print(u)
@@ -107,11 +121,16 @@ def main(argv=None):
             u = futs[f]
             try:
                 r = f.result()
+                if r is None:
+                    continue
                 print(f"[{i}/{len(todo)}] {r['family']} n={u['span']} L={u['depth']} {u['agent']} {u['verify']} "
-                      f"r{u['rep']}: quality={r['quality']:.2f} tokens={r['total_tokens']}"
+                      f"r{u['rep']}: quality={r['quality']:.2f} tokens={r['total_tokens']} "
+                      f"${r.get('cost_usd', 0):.3f}"
                       + (" ERROR" if r["error"] else ""), flush=True)
             except Exception as e:
                 print(f"[{i}/{len(todo)}] 失败 {u}: {e}", flush=True)
+    if cfg.get("budget_usd"):
+        print(f"本配置累计花费 ${_SPENT['usd']:.2f} / 预算 ${cfg['budget_usd']}")
 
 
 if __name__ == "__main__":

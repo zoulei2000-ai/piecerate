@@ -200,6 +200,7 @@ def summary_table(df):
     return (df.groupby(keys).agg(runs=("run_id", "count"), quality=("quality", "mean"),
                                  success=("success", "mean"), tokens=("total_tokens", "mean"),
                                  units_per_mtok=("units_per_mtok", "mean"),
+                                 cost_usd=("cost_usd", "mean"),
                                  mgr_reads=("manager_reads", "mean"), overflow=("overflow_nodes", "mean"))
             .reset_index())
 

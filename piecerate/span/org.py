@@ -273,6 +273,8 @@ class Org:
             else:
                 out["worker_reads"] += len(nd.reads)
             out["overflow_nodes"] += int(nd.overflow)
+            out["cached_tokens"] += nd.usage.get("cached_tokens", 0)
+            out["cost_usd"] += nd.usage.get("cost_usd", 0.0)
         out["max_prompt_root"] = self.root.usage["max_prompt"]
         out["total_tokens"] = sum(nd.total_tokens() for nd in self.root.walk())
         out["n_agents"] = sum(1 for _ in self.root.walk())
@@ -289,8 +291,13 @@ class LLMPolicy:
     _clients: dict = {}
 
     def __init__(self, model: str, base_url=None, api_key=None, temperature=0.7, max_tokens=16000,
-                 client=None):
+                 client=None, extra_body=None, anthropic_cache=None):
         self.model, self.temperature, self.max_tokens = model, temperature, max_tokens
+        # extra_body 原样传给 OpenRouter，例如 provider 路由、reasoning 设置。
+        # 默认打开 OpenRouter 的用量统计，响应中会带回本次调用的实际花费（美元）。
+        self.extra_body = {"usage": {"include": True}, **(extra_body or {})}
+        # Claude 需要显式标注缓存断点才能使用提示缓存；DeepSeek、OpenAI、Qwen 等由服务商自动缓存。
+        self.anthropic_cache = model.startswith("anthropic/") if anthropic_cache is None else anthropic_cache
         if client is not None:
             self.client = client
         else:
@@ -302,13 +309,26 @@ class LLMPolicy:
                     api_key=api_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("LLM_API_KEY"))
             self.client = LLMPolicy._clients[key]
 
+    @staticmethod
+    def _with_cache_marks(messages):
+        """给系统提示和最后一条消息加 cache_control 断点：每轮都把截至上一轮的前缀写入缓存，
+        下一轮按缓存价读取。只改发送的副本，不改 node.messages。"""
+        out = [dict(m) for m in messages]
+        for i in {0, len(out) - 1}:
+            m = out[i]
+            if isinstance(m.get("content"), str) and m["content"]:
+                m["content"] = [{"type": "text", "text": m["content"], "cache_control": {"type": "ephemeral"}}]
+        return out
+
     def _chat(self, messages, tools):
+        if self.anthropic_cache:
+            messages = self._with_cache_marks(messages)
         for attempt in range(30):
             try:
                 with _SEM:
                     return self.client.chat.completions.create(
                         model=self.model, messages=messages, tools=tools, tool_choice="auto",
-                        temperature=self.temperature, max_tokens=self.max_tokens)
+                        temperature=self.temperature, max_tokens=self.max_tokens, extra_body=self.extra_body)
             except Exception as e:
                 if attempt == 29:
                     raise
@@ -329,6 +349,13 @@ class LLMPolicy:
                 node.usage["prompt_tokens"] += p
                 node.usage["completion_tokens"] += resp.usage.completion_tokens or 0
                 node.usage["max_prompt"] = max(node.usage["max_prompt"], p)
+                det = getattr(resp.usage, "prompt_tokens_details", None)
+                node.usage["cached_tokens"] = node.usage.get("cached_tokens", 0) + (
+                    getattr(det, "cached_tokens", 0) or 0)
+                extra = getattr(resp.usage, "model_extra", None) or {}
+                cost = extra.get("cost", getattr(resp.usage, "cost", None))
+                if isinstance(cost, (int, float)):
+                    node.usage["cost_usd"] = node.usage.get("cost_usd", 0.0) + cost
                 if cap and p > cap:
                     node.overflow = True
                     node.events.append({"overflow_at_prompt_tokens": p})

@@ -1,0 +1,47 @@
+{
+  "_说明": "外部效度：一个前沿模型只跑 parallel 任务的单层幅度，检验便宜模型上的结论能否推广。Claude 自动加缓存断点。10 个单元。",
+  "out_dir": "results/span_lite_frontier",
+  "seed": 7,
+  "reps": 2,
+  "workers": 4,
+  "max_turns": 120,
+  "budget_usd": 60,
+  "families": [
+    {
+      "family": "parallel",
+      "K": 16
+    }
+  ],
+  "orgs": [
+    {
+      "span": 0,
+      "depth": 0
+    },
+    {
+      "span": 2,
+      "depth": 1
+    },
+    {
+      "span": 4,
+      "depth": 1
+    },
+    {
+      "span": 8,
+      "depth": 1
+    },
+    {
+      "span": 16,
+      "depth": 1
+    }
+  ],
+  "verify": [
+    "free"
+  ],
+  "agents": [
+    {
+      "name": "claude-sonnet-5",
+      "backend": "llm",
+      "model": "anthropic/claude-sonnet-5"
+    }
+  ]
+}

@@ -38,4 +38,10 @@
 
 ## 6. 变更记录
 
-（运行后若有修改，按日期记在这里。）
+- **2026-11-30（正式运行前）改用精简版设计 `span_lite_*`，原因是控制成本。** 原 `span_calibrate / span_main / span_depth` 保留在仓库中，但不运行。变化如下，判定标准不变：
+  - 模型：主力改为 DeepSeek V4.1 Flash（`deepseek/deepseek-v4.1-flash-1017`，固定版本）；H4 的强/中/弱三档改为同一家族的 Qwen3.5-397B-A17B / 27B / 9B，三档统一 reasoning effort=low；前沿模型 Claude Sonnet 5 只用于外部效度检验（`span_lite_frontier`）。
+  - 规模：parallel、mixed 的 K 从 32 降为 16，mixed 的 q 从 6 降为 4，chain 的池子从 40 降为 24、链长从 8 降为 6；幅度取 {单Agent, 2, 4, 8, 16}；重复 3 次。
+  - 核验方式：主实验只跑 free；spot 组只在主力模型、parallel 任务上单独跑（`span_lite_verify`），用于 H1 中“核验成本上升 → 幅度变窄”的检验。H2 的 Holm 校正相应改为 4 个模型 × free。
+  - H3：执行层固定 16 个 Agent，比较 (16,1)、(4,2)、(2,4)，parallel 任务 K=32；“最优结构不是 (64,1)”相应改为“不是 (16,1)”。
+  - 校准：K 取 {1, 2, 4, 8, 16, 32}。
+  - 新增次要效率指标：每美元合格单位数（OpenRouter 返回的实际花费）。主指标仍为每百万 token 合格单位数。

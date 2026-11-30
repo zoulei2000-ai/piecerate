@@ -1,0 +1,100 @@
+{
+  "_说明": "阶段一·参数校准：单 Agent 在 K=1…32 下抽取，估计 λ、γ；mixed 任务估计 b。精简版（低成本方案）。所有模型 ID 已在 OpenRouter 核对存在；require_parameters 让 OpenRouter 只把请求路由到支持工具调用的服务商。Qwen 三档统一 reasoning effort=low，保证档位之间只有模型大小不同。",
+  "out_dir": "results/span_lite_calibrate",
+  "seed": 2026,
+  "reps": 3,
+  "workers": 6,
+  "max_turns": 300,
+  "budget_usd": 30,
+  "families": [
+    {
+      "family": "parallel",
+      "K": 1
+    },
+    {
+      "family": "parallel",
+      "K": 2
+    },
+    {
+      "family": "parallel",
+      "K": 4
+    },
+    {
+      "family": "parallel",
+      "K": 8
+    },
+    {
+      "family": "parallel",
+      "K": 16
+    },
+    {
+      "family": "parallel",
+      "K": 32
+    },
+    {
+      "family": "mixed",
+      "K": 16,
+      "q": 4
+    }
+  ],
+  "orgs": [
+    {
+      "span": 0,
+      "depth": 0
+    }
+  ],
+  "verify": [
+    "free"
+  ],
+  "agents": [
+    {
+      "name": "deepseek-v4.1-flash",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        }
+      }
+    },
+    {
+      "name": "qwen3.5-9b",
+      "backend": "llm",
+      "model": "qwen/qwen3.5-9b",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        },
+        "reasoning": {
+          "effort": "low"
+        }
+      }
+    },
+    {
+      "name": "qwen3.5-27b",
+      "backend": "llm",
+      "model": "qwen/qwen3.5-27b",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        },
+        "reasoning": {
+          "effort": "low"
+        }
+      }
+    },
+    {
+      "name": "qwen3.5-397b",
+      "backend": "llm",
+      "model": "qwen/qwen3.5-397b-a17b",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        },
+        "reasoning": {
+          "effort": "low"
+        }
+      }
+    }
+  ]
+}

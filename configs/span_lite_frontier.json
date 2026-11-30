@@ -3,7 +3,7 @@
   "out_dir": "results/span_lite_frontier",
   "seed": 7,
   "reps": 2,
-  "workers": 6,
+  "workers": 5,
   "max_turns": 120,
   "budget_usd": 60,
   "families": [
@@ -41,7 +41,8 @@
     {
       "name": "claude-sonnet-5",
       "backend": "llm",
-      "model": "anthropic/claude-sonnet-5"
+      "model": "anthropic/claude-sonnet-5",
+      "max_tokens": 16000
     }
   ]
 }

@@ -3,7 +3,7 @@
   "out_dir": "results/span_lite_calibrate",
   "seed": 2026,
   "reps": 3,
-  "workers": 12,
+  "workers": 8,
   "max_turns": 300,
   "budget_usd": 30,
   "families": [
@@ -59,7 +59,8 @@
         "provider": {
           "require_parameters": true
         }
-      }
+      },
+      "max_tokens": 16000
     },
     {
       "name": "qwen3.5-9b",
@@ -72,7 +73,8 @@
         "reasoning": {
           "effort": "low"
         }
-      }
+      },
+      "max_tokens": 16000
     },
     {
       "name": "qwen3.5-27b",
@@ -85,7 +87,8 @@
         "reasoning": {
           "effort": "low"
         }
-      }
+      },
+      "max_tokens": 16000
     },
     {
       "name": "qwen3.5-397b",
@@ -98,7 +101,8 @@
         "reasoning": {
           "effort": "low"
         }
-      }
+      },
+      "max_tokens": 16000
     }
   ]
 }

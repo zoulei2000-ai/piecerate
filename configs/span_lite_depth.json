@@ -42,7 +42,8 @@
         "provider": {
           "require_parameters": true
         }
-      }
+      },
+      "max_tokens": 16000
     }
   ]
 }

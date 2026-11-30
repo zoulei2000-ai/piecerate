@@ -9,7 +9,7 @@
   "families": [
     {
       "family": "parallel",
-      "K": 16
+      "K": 32
     }
   ],
   "orgs": [

@@ -1,19 +1,19 @@
 {
-  "_说明": "阶段二·主实验（H1、H2、H4）：3 类任务 × 幅度 {单Agent,2,4,8,16} × 4 个模型（主力 + Qwen 三档）× 3 次重复 = 180 个单元。精简版（低成本方案）。所有模型 ID 已在 OpenRouter 核对存在；require_parameters 让 OpenRouter 只把请求路由到支持工具调用的服务商。Qwen 三档统一 reasoning effort=low，保证档位之间只有模型大小不同。",
+  "_说明": "阶段二·主实验（H1、H2、H4）：3 类任务 × 幅度 {单Agent,2,4,8,16} × 核验方式 {free,none} × 4 个模型（主力 + Qwen 三档）× 3 次重复 = 324 个单元。精简版（低成本方案）。所有模型 ID 已在 OpenRouter 核对存在；require_parameters 让 OpenRouter 只把请求路由到支持工具调用的服务商。Qwen 三档统一 reasoning effort=low，保证档位之间只有模型大小不同。",
   "out_dir": "results/span_lite_main",
   "seed": 7,
   "reps": 3,
   "workers": 6,
   "max_turns": 120,
-  "budget_usd": 60,
+  "budget_usd": 80,
   "families": [
     {
       "family": "parallel",
-      "K": 16
+      "K": 32
     },
     {
       "family": "mixed",
-      "K": 16,
+      "K": 32,
       "q": 4
     },
     {
@@ -45,7 +45,8 @@
     }
   ],
   "verify": [
-    "free"
+    "free",
+    "none"
   ],
   "agents": [
     {

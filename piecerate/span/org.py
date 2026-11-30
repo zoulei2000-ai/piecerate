@@ -164,11 +164,21 @@ class Node:
         if not isinstance(reps, dict):
             return "Error: reports must be an object {report_code: {fields}}."
         job = self.org.job
+        # 完整性检查（只查是否缺项，不查对错），与 submit 的缺份提示同一口径
+        problems = []
         if job["family"] != "chain":
             missing = [c for c in job["targets"] if c not in reps]
-            if missing and self.rejections < 2:
-                self.rejections += 1
-                return f"Deliverable is missing reports {missing}. Complete them and call submit_final again."
+            if missing:
+                problems.append(f"missing reports {missing}")
+        if job["family"] == "chain" and not isinstance(a.get("chain"), list):
+            problems.append('missing "chain" (ordered list of chain report codes)')
+        ans = a.get("answers") if isinstance(a.get("answers"), dict) else {}
+        miss_q = [q for q in job["questions"] if q not in ans]
+        if miss_q:
+            problems.append(f'missing "answers" for {miss_q}')
+        if problems and self.rejections < 2:
+            self.rejections += 1
+            return "Deliverable is incomplete: " + "; ".join(problems) + ". Fix it and call submit_final again."
         self.submission = {"reports": reps, "chain": a.get("chain"), "answers": a.get("answers") or {}}
         self.done = True
         return "Job delivered."

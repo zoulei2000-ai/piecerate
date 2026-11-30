@@ -1,5 +1,5 @@
 {
-  "_说明": "阶段一·参数校准：单 Agent 在 K=1…32 下抽取，估计 λ、γ；mixed 任务估计 b。精简版（低成本方案）。所有模型 ID 已在 OpenRouter 核对存在；require_parameters 让 OpenRouter 只把请求路由到支持工具调用的服务商。Qwen 三档统一 reasoning effort=low，保证档位之间只有模型大小不同。",
+  "_说明": "阶段一·参数校准：单 Agent 在 K=1…64 下抽取，估计 λ、γ；mixed 任务估计 b。精简版（低成本方案）。所有模型 ID 已在 OpenRouter 核对存在；require_parameters 让 OpenRouter 只把请求路由到支持工具调用的服务商。Qwen 三档统一 reasoning effort=low，保证档位之间只有模型大小不同。",
   "out_dir": "results/span_lite_calibrate",
   "seed": 2026,
   "reps": 3,
@@ -32,8 +32,12 @@
       "K": 32
     },
     {
+      "family": "parallel",
+      "K": 64
+    },
+    {
       "family": "mixed",
-      "K": 16,
+      "K": 32,
       "q": 4
     }
   ],

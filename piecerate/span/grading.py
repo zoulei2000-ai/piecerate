@@ -55,7 +55,15 @@ def answer_correct(q: str, got, gold, n_items: int = 1) -> bool:
     if q in ("Q2",):
         return isinstance(got, str) and got.strip() == gold
     if q == "Q4":
-        return _num(got) and int(got) == gold
+        try:
+            return int(float(got)) == gold
+        except (TypeError, ValueError):
+            return False
+    if isinstance(got, str):
+        try:
+            got = float(got.replace(",", "").replace("%", "").strip())
+        except ValueError:
+            return False
     if not _num(got):
         return False
     if q in ("Q3", "Q5"):
@@ -64,10 +72,24 @@ def answer_correct(q: str, got, gold, n_items: int = 1) -> bool:
     return abs(got - gold) <= max(abs(gold) * 1e-6, 100.0) * max(n_items, 1)
 
 
+def _normalize(rec: dict) -> dict:
+    """数值字段若写成字符串（如 "10284728794.34"、"1,234.5"），转为数字再比对。
+    本实验关心的是组织结构对内容正确性的影响，数字的书写格式不计为错误（与论文一的严格格式口径不同）。"""
+    out = dict(rec)
+    for k in ("revenue", "net_profit_attr", "net_profit_deducted", "yoy_net_profit_pct"):
+        v = out.get(k)
+        if isinstance(v, str):
+            try:
+                out[k] = float(v.replace(",", "").replace("%", "").strip())
+            except ValueError:
+                pass
+    return out
+
+
 def record_correct(rec, gold: dict) -> dict:
     """单份财报：逐字段正确性。rec 可以是 dict 或 JSON 字符串。"""
     if isinstance(rec, dict):
-        rec = json.dumps(rec, ensure_ascii=False)
+        rec = json.dumps(_normalize(rec), ensure_ascii=False)
     if not isinstance(rec, str):
         return {k: False for k in FIELDS}
     return extract_field_correct(rec, gold)

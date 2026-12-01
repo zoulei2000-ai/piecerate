@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+% Build: latexmk -pdf main.tex
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+\usepackage{enumitem}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\title{Wide If Unverified:\\Span of Control and Verification Costs in AI Agent Organizations}
+\author{Lei Zou\thanks{Independent researcher. Correspondence: \href{mailto:zoulei@zoulei.com}{zoulei@zoulei.com}. Code and data: \url{https://github.com/zoulei2000-ai/piecerate}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Firms increasingly deploy AI agents at scale and let agents manage other agents. A popular view holds that because AI workers need no coaching or motivation, spans of control will widen dramatically and organizations will flatten. We examine when this is true. Extending the knowledge-hierarchy model of \citet{garicano2000} to agent organizations under a single core assumption---an agent's error rate rises more than proportionally with its workload---we show that an AI manager's optimal span exceeds a human manager's if and only if the extra verification cost it incurs is smaller than the coaching cost it saves plus its advantage in subordinate self-sufficiency. We test the model in a controlled experiment on synthetic financial-report extraction, with an analysis plan fixed before the main runs: three task types differing in decomposability, spans from 1 to 16, two verification conditions and five models (399 valid runs). (i) The core assumption holds where it can be estimated ($\gamma=2.01$, 95\% CI 1.30--2.72). (ii) Where an inverted U is significant, efficiency peaks at spans of 9--11, wider than the human median of 5--6. (iii) Verification decides whether hierarchy pays: when one model's managers chose for themselves, they re-read 70--80 of 96 pages and every hierarchy was less efficient than a single agent; told not to re-check, the same model reached 1.45 times single-agent efficiency at span 8 with no loss of quality. (iv) Managers' propensity to verify is a model trait, differing by more than an order of magnitude across models under identical instructions. (v) With 16 workers, deeper hierarchies were only more expensive: relaying was nearly lossless, and the conditions under which the model predicts that layers become necessary did not arise. AI lets spans widen, but conditionally---and the condition is verification, not AI as such.
+\end{abstract}
+
+% ==================================================================
+\section{Introduction}
+
+How many people can one manager supervise? From \citet{graicunas1933}'s count of relationships, which suggested no more than five or six, through \citet{woodward1965}'s finding that production technology shapes the span, to \citet{garicano2000}'s view of hierarchy as a way of organizing knowledge, the answers share a premise: managers and the managed are people. People have limited attention, need coaching, motivation and emotional support, and communicate at a cost. The upper limit on the span of control is set by these human constraints.
+
+The premise is eroding. Firms now hand large volumes of work to AI agents---language-model systems that call tools and act in loops---and increasingly organize them hierarchically, with an orchestrating agent dispatching sub-agents. Human organizations are widening too: Gallup reports that the average number of direct reports per U.S. manager rose from 10.9 in 2024 to 12.1 in 2025, while the median remains five to six \citep{harter2026}.
+
+A popular inference follows: AI agents need no coaching, never tire and work in parallel, so one manager can oversee far more of them; organizations will flatten and outperform their human counterparts.
+
+We argue that this inference misses a condition. AI does remove the largest cost of human supervision---coaching, motivation and emotional support---but it amplifies another: verification. An agent's output cannot be trusted by default, so a manager must either pay to check it or accept that errors flow into the deliverable. If the manager redoes its subordinates' work, the gains from division of labor vanish. Engineering experience does not support ``more is better'' either: in Anthropic's multi-agent research system, the lead agent typically spins up 3--5 sub-agents in parallel, and multi-agent systems use about 15 times more tokens than chats \citep{hadfield2025}; in a controlled comparison of 260 configurations, the relative performance of multi-agent over single-agent systems ranged from $+80.8\%$ on decomposable financial reasoning to $-70.0\%$ on sequential planning \citep{kim2025scaling}.
+
+We ask three questions. What determines the optimal span of an AI manager? How does task decomposability moderate the relation between span and efficiency? As agent organizations grow, do layers remain necessary?
+
+The paper makes three contributions.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Theory.} We extend the knowledge-hierarchy model \citep{garicano2000} and the control-loss argument \citep{williamson1967} to agent organizations and derive a necessary and sufficient condition for an AI manager's span to exceed a human's (Corollary~1), turning ``AI flattens organizations'' into a testable statement with boundary conditions.
+\item \textbf{Evidence.} We report, to our knowledge, the first controlled experiment on the span of control of AI managers, with an analysis plan written before the main runs and all deviations recorded (Appendix~B). Holding the model fixed and varying only whether managers re-check, the hierarchy flips from loss-making to profitable, as Corollary~1 predicts.
+\item \textbf{An unplanned finding.} Under identical instructions, AI managers' propensity to verify differs by more than an order of magnitude across models, and this single trait decides whether hierarchy pays. Verification should therefore be designed explicitly rather than left to the managing model.
+\end{enumerate}
+This is the second paper in a series on managing AI-agent workforces. The first \citep{zou2026} found that piece-rate pay acts on AI agents through selection rather than motivation. Both papers ask which premises of classical management theory fail for AI workers, and derive the mechanisms and boundaries that follow.
+
+% ==================================================================
+\section{Related work}
+
+\paragraph{Span of control.} \citet{graicunas1933} argued that a manager's burden comes not only from direct subordinates but from cross and group relationships, whose number grows as $n(2^{n-1}+n-1)$: 100 relationships for five subordinates, 1{,}080 for eight. \citet{urwick1956} defended a limit of five or six. \citet{simon1947} traced the limit to scarce managerial attention, while \citet{woodward1965} showed that spans vary systematically with production technology. Later work identified task routineness, interdependence among subordinates, subordinate competence and managers' own non-managerial workload as determinants. We use the current U.S. median of five to six direct reports \citep{harter2026} as the human benchmark.
+
+\paragraph{Economics of hierarchy.} \citet{williamson1967} introduced control loss: information is distorted at each layer, and the losses accumulate, limiting firm size. \citet{garicano2000} models hierarchy as a way to organize knowledge: workers solve common problems and pass exceptions upward, so the span depends on the share of problems workers can solve and the cost of helping with the rest; \citet{garicano2006} embed the model in general equilibrium. \citet{bloom2014} show that information technology decentralizes and communication technology centralizes, and \citet{rajan2006} document the flattening of large U.S. firms. AI agents pose a new case: they act as both workers and managers, lower both information and communication costs, and introduce a constraint absent among humans (context capacity) and an amplified one (verification).
+
+\paragraph{Multi-agent systems.} Computer-science work offers evidence but seldom the language of organization theory. \citet{cemri2025} build a taxonomy of multi-agent failures in which verification failures form a major category. \citet{kim2025scaling} find that multi-agent gains depend strongly on task decomposability and that centralized and hybrid coordination scale better. \citet{hadfield2025} report that multi-agent architectures suit heavily parallel tasks whose information exceeds one context window, at a large token cost. These studies ask when multi-agent systems work; we ask what determines the optimal span, how it differs from the human case, and what role verification plays.
+
+% ==================================================================
+\section{Model}
+
+\paragraph{Task.} A job has total workload normalized to 1. A share $\varphi\in[0,1]$ is parallelizable and can be split evenly among subordinates; the remainder $b=1-\varphi$ must be done by the manager, including final integration.
+
+\paragraph{Error technology.} An agent carrying workload $x$ succeeds with probability
+\begin{equation}
+s(x)=\exp(-\lambda x^{\gamma}),\qquad \lambda>0,\ \gamma>1. \label{eq:s}
+\end{equation}
+$\lambda$ is the model's base error rate (lower for stronger models). $\gamma>1$ captures the empirical fact that language models degrade disproportionately on long contexts and long reasoning chains. This is the model's only core assumption; with $\gamma=1$, splitting a task would not change overall success and division of labor would have no value.
+
+\paragraph{Organization.} A manager supervises $n$ subordinates, each carrying $\varphi/n$. The manager carries $b+\theta n$, where
+\begin{equation}
+\theta=r+v+h(1-p)+\kappa \label{eq:theta}
+\end{equation}
+is the marginal managerial load per subordinate: reading reports ($r$), verifying output ($v$), handling escalations ($h$ times the probability $1-p$ that a subordinate cannot finish alone) and coordinating interdependent work ($\kappa$).
+
+\paragraph{Quality.} With independent errors and success requiring every agent to succeed,
+\begin{equation}
+Q(n)=\exp(-\lambda F(n)),\qquad F(n)=\varphi^{\gamma}n^{1-\gamma}+(b+\theta n)^{\gamma}. \label{eq:F}
+\end{equation}
+A single agent has exposure $F_{\text{SAS}}=1$. Each agent has an effective context capacity $C$, so $n\le\bar n(C)=(C-b)/\theta$.
+
+\begin{proposition}
+For $\gamma>1$, $F$ is strictly convex with a unique quality-optimal span $n_Q^{*}$, which increases in $\varphi$ and decreases in $\theta$. With the capacity constraint, $n^{*}=\min\{n_Q^{*},\bar n(C)\}$ is weakly increasing in $C$.
+\end{proposition}
+
+\begin{corollary}[AI versus human managers]
+A human manager's per-subordinate load also includes coaching, motivation and emotional support, $m$: $\theta_H=r+v_H+h(1-p_H)+\kappa+m$, while $\theta_A=r+v_A+h(1-p_A)+\kappa$. The AI manager's optimal span exceeds the human's if and only if
+\begin{equation}
+v_A-v_H<m+h(p_A-p_H). \label{eq:cond}
+\end{equation}
+\end{corollary}
+Wider AI spans are therefore not automatic. They depend on whether the extra verification cost is offset by the saved coaching cost and the AI's advantage in self-sufficiency. A manager that redoes its subordinates' work can make $v_A$ large enough to violate~\eqref{eq:cond}.
+
+\begin{proposition}[Closed form]
+With $\gamma=2$ and $\varphi=1$, $n_Q^{*}=(2\theta^2)^{-1/3}$ and $F^{*}=\tfrac32(2\theta^2)^{1/3}$; hierarchy beats a single agent iff $\theta<(2/3)^{3/2}/\sqrt2\approx0.385$.
+\end{proposition}
+The optimal span grows roughly as $\theta^{-2/3}$: about 3.7 when $\theta=0.1$ and about 17 when $\theta=0.01$.
+
+\begin{proposition}[Non-decomposable tasks]
+As $\varphi\to0$, $F(n)>F_{\text{SAS}}$ for all $n\ge1$; more generally there is a threshold $\underline\varphi$ below which no hierarchy is optimal.
+\end{proposition}
+
+\paragraph{Cost and efficiency.} Let token cost be $T(n)=1+b+\omega n$, where $\omega$ is a fixed per-subordinate overhead (system prompt, tool schema, initialization), and define efficiency $E(n)=Q(n)/T(n)$.
+\begin{proposition}
+If $E$ is quasi-concave, the efficiency-optimal span satisfies $n_E^{*}<n_Q^{*}$, $E$ is inverted-U in $n$, and $n_E^{*}$ decreases in $\omega$.
+\end{proposition}
+
+\paragraph{Layers.} Suppose $N$ workers are organized as a tree with span $n$ and depth $L=\ln N/\ln n$, and each layer of summarization multiplies fidelity by $\delta(n)=\exp(-(\alpha+\eta n))$, where $\alpha$ is the loss inherent in summarizing and $\eta$ the crowding loss per subordinate. Top-level fidelity is $\Phi(n)=\exp(-(\alpha+\eta n)\ln N/\ln n)$.
+\begin{proposition}
+(a) The fidelity-optimal span solves $n(\ln n-1)=\alpha/\eta$, independently of $N$; (b) if $N>n_\Phi^{*}$, the optimal depth exceeds one, so a fully flat structure is not optimal; (c) optimal depth grows with $\ln N$.
+\end{proposition}
+Layers are therefore necessary only when relaying is lossy ($\alpha>0$) and the organization is large; with $\alpha\approx0$ and slack context capacity, an extra layer only adds cost.
+
+\paragraph{Capability.}
+\begin{proposition}
+Holding $\theta$ and $\varphi$ fixed, the quality advantage of hierarchy over a single agent, $\Delta(\lambda)=e^{-\lambda F^{*}}-e^{-\lambda}$ with $0<F^{*}<1$, first rises then falls in $\lambda$, peaking at $\lambda^{\dagger}=-\ln F^{*}/(1-F^{*})$.
+\end{proposition}
+Very weak models fail under any structure and very strong ones need no hierarchy; the value of hierarchy is largest in between.
+
+\paragraph{Hypotheses.} H1: optimal spans exceed the human benchmark, and higher verification cost makes hierarchy less profitable. H2: efficiency is inverted-U in span; a single agent is optimal on non-decomposable tasks; the efficiency-optimal span is below the quality-optimal span. H3: with a fixed number of workers, the optimal structure is not fully flat and top-level fidelity decays with depth. H4: the advantage of hierarchy first rises then falls with model capability.
+
+% ==================================================================
+\section{Experimental design}
+
+\paragraph{Tasks.} We reuse the synthetic financial-report generator of \citet{zou2026}. Each report has three pages and fields such as company, period, revenue, net profit attributable to shareholders, net profit after non-recurring items and year-on-year growth; all companies and numbers are generated, so ground truth is exact. Three job types vary decomposability: \emph{parallel}---extract six fields from 32 independent reports; \emph{mixed}---the same, plus four cross-company questions (e.g., total revenue of loss-making firms, revenue-weighted net margin) that can only be answered at the end; \emph{chain}---a pool of 24 reports contains a chain of six related parties, each report naming the next on page 3, so the next report is known only after reading the current one. A deliverable unit is one report with all six fields correct or one question answered correctly.
+
+\paragraph{Organizations.} A root manager supervises $n\in\{2,4,8,16\}$ subordinates who read reports and submit extracted fields; the manager assigns reports through a delegation tool (subordinates in one call work in parallel), may request rework, and delivers the job. $n=0$ denotes a single agent. In the layered experiment, middle layers are managers. Agents act only through tools---read a page, delegate, submit---and we record every agent's tokens, the manager's page reads (our proxy for verification) and each layer's relayed records.
+
+\paragraph{Verification conditions.} \emph{free}: no instruction; \emph{none}: the manager is told not to re-read reports itself and to rely on subordinates; \emph{spot}: the manager is told to spot-check before delivering.
+
+\paragraph{Models.} All models were called through OpenRouter on 30 November--1 December 2026 at temperature 0.7 with a 16{,}000-token output limit: DeepSeek V4.1 Flash (pinned version \texttt{deepseek-v4.1-flash-1017}) as the main model; Qwen3.5-9B, -27B and -397B-A17B as capability tiers within one family, all at low reasoning effort; and Claude Sonnet 5 for external validity.
+
+\paragraph{Stages.} Calibration: single agents on parallel jobs with $K\in\{1,2,4,8,16,32,64\}$ reports plus a mixed job, four models, three replicates (96 runs). Main experiment: three job types $\times$ spans $\{0,2,4,8,16\}$ $\times$ \{free, none\} $\times$ four models $\times$ three jobs, with Qwen-397B on parallel jobs only (269 of 270 runs; one single-agent chain run with Qwen-27B timed out). Verification contrast: DeepSeek, parallel, spot (12). Layers: DeepSeek, parallel, 16 workers as $16\times1$, $4\times2$, $2\times4$, plus a single agent (12). External validity: Claude Sonnet 5, parallel, spans $\{0,2,4,8,16\}$, two jobs (10). The main experiment is paired: every structure faces the same jobs.
+
+\paragraph{Measures and analysis.} The pre-specified primary outcome is efficiency, deliverable units correct per million tokens; quality is the share of units correct. $\lambda$ and $\gamma$ are estimated from single-agent per-report accuracy by weighted least squares on $\ln(-\ln\bar p)=\ln\lambda+(\gamma-1)\ln K$. The inverted U is tested within hierarchies ($n=2$--16) by regressing efficiency on $n$ and $n^2$ with job fixed effects and applying the test of \citet{lind2010}. Deviations from the plan are listed in Appendix~B.
+
+% ==================================================================
+\section{Results}
+
+\subsection{The core assumption}
+
+\begin{table}[h]\centering\small
+\caption{Single-agent quality by workload $K$ (parallel jobs, calibration).}
+\begin{tabular}{lccccccc}\toprule
+Model & 1 & 2 & 4 & 8 & 16 & 32 & 64\\\midrule
+DeepSeek V4.1 Flash & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00\\
+Qwen3.5-397B & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 0.97\\
+Qwen3.5-27B & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 0.99 & 0.90\\
+Qwen3.5-9B & 1.00 & 0.83 & 1.00 & 0.96 & 0.92 & 0.84 & 0.55\\\bottomrule
+\end{tabular}\end{table}
+
+For Qwen3.5-9B, the only model with enough errors to estimate, $\lambda=0.0083$ and $\gamma=2.01$ (95\% CI 1.30--2.72; one-sided $p=0.003$ for $\gamma>1$). The other models erred only at $K=64$ or never. The experiment therefore has a marked ceiling: outside Qwen-9B, quality is almost always perfect, and structures differ mainly in cost.
+
+\subsection{H1: spans widen conditionally}
+
+\begin{table}[h]\centering\small
+\caption{DeepSeek V4.1 Flash, parallel jobs: efficiency (units per million tokens) and, in parentheses, manager page reads out of 96. Quality is 1.00 in every cell; the single agent scores 120.}
+\begin{tabular}{lccc}\toprule
+Span & free & none & spot\\\midrule
+2 & 59 (68) & 97 (8) & 80 (45)\\
+4 & 63 (80) & 113 (12) & 70 (45)\\
+8 & 79 (69) & \textbf{174} (11) & 74 (44)\\
+16 & 67 (81) & 173 (7) & 71 (48)\\\bottomrule
+\end{tabular}\end{table}
+
+Left to themselves (free), DeepSeek managers re-read 70--80 of 96 pages---most of their subordinates' work---and every hierarchy was less efficient than the single agent (59--79 versus 120). Told not to re-check, managers read single-digit numbers of pages, and span 8 reached 174, 1.45 times the single agent, with no loss of quality. Spot-checking (about 45 pages) fell in between and remained below the single agent. This is direct evidence for Corollary~1: when $v$ is large, condition~\eqref{eq:cond} fails and hierarchy does not pay; when $v$ is held down, it does, at spans wider than the human benchmark.
+
+\subsection{H2: partial support}
+
+\begin{table}[h]\centering\small
+\caption{Inverted-U tests within hierarchies (efficiency on $n$, $n^2$, job fixed effects).}
+\begin{tabular}{lllcc}\toprule
+Job & Model & Condition & Lind--Mehlum $p$ & Peak $n$\\\midrule
+parallel & Qwen-9B & free & $<0.001$ & 9.9\\
+parallel & Qwen-9B & none & 0.037 & 9.9\\
+parallel & Qwen-27B & none & 0.010 & 9.2\\
+mixed & DeepSeek & none & $<0.001$ & 10.9\\
+\multicolumn{3}{l}{other 16 cells} & $>0.05$ & ---\\\bottomrule
+\end{tabular}\end{table}
+
+Under the pre-specified test (parallel jobs, four models, free condition, Holm correction), only Qwen-9B passes; the other three significant cells are in the none condition and exploratory. With three jobs per cell, power is limited. Figure~\ref{fig:eff} shows the efficiency curves.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{figures/fig_units_per_mtok.png}
+\caption{Efficiency (correct units per million tokens) by span; $n=0$ is a single agent. Error bars are standard errors across jobs.}\label{fig:eff}
+\end{figure}
+
+On non-decomposable chain jobs, the DeepSeek single agent beat the best hierarchy on all three jobs (mean 163 versus at most 99 for any hierarchical configuration), as Proposition~3 predicts, but the opposite held for Qwen-27B (0 of 2 jobs) and Qwen-9B (0 of 3). One possible explanation is that Qwen single agents consume many tokens on chain jobs, so that delegation lowers per-agent context even without parallelism; this needs further study. Because quality is almost always perfect, the ordering of efficiency- and quality-optimal spans (Proposition~4) cannot be tested.
+
+\subsection{H3: not supported at this scale}
+
+\begin{table}[h]\centering\small
+\caption{Sixteen workers in different layer structures (DeepSeek, parallel, free).}
+\begin{tabular}{lccc}\toprule
+Structure & Quality & Efficiency & Mean tokens\\\midrule
+Single agent & 0.99 & 146 & 228k\\
+$16\times1$ & 1.00 & \textbf{60} & 548k\\
+$4\times2$ & 1.00 & 43 & 843k\\
+$2\times4$ & 1.00 & 34 & 959k\\\bottomrule
+\end{tabular}\end{table}
+
+Deeper was only more expensive, and the flattest hierarchy was the best hierarchy. Relaying was nearly lossless: layer fidelity was 0.998--1.000 for DeepSeek, Qwen-27B and Qwen-397B and 0.97--1.00 for Qwen-9B. Under Proposition~5, $\alpha\approx0$ means layers bring no fidelity benefit, and 16 workers come nowhere near the context constraint. Neither condition for necessary layers was present, so H3 is not supported---which is not evidence against Proposition~5. The free condition also inflated deep structures, since DeepSeek managers re-read at every layer.
+
+\subsection{H4: only the falling branch}
+
+The quality gain from hierarchy on parallel jobs (best hierarchy minus single agent) was $+0.10$ for Qwen-9B (0.76 to 0.86), $+0.01$ for Qwen-27B and zero for Qwen-397B and DeepSeek, which were already at ceiling. The gain falls with capability, matching the descending branch of Proposition~6; the rising branch would require a model weaker than Qwen-9B.
+
+\subsection{An unplanned finding: verification propensity is a model trait}
+
+\begin{table}[h]\centering\small
+\caption{Manager page reads per subordinate in the free condition (parallel jobs).}
+\begin{tabular}{lc}\toprule
+Model & Reads per subordinate\\\midrule
+DeepSeek V4.1 Flash & about 17\\
+Qwen3.5-397B & about 3\\
+Qwen3.5-27B & about 0.7\\
+Qwen3.5-9B & about 0\\
+Claude Sonnet 5 & below 1\\\bottomrule
+\end{tabular}\end{table}
+
+Under identical instructions, managers' verification differed by more than an order of magnitude across models, and this alone decided whether hierarchy paid. DeepSeek's self-directed hierarchies all lost to a single agent; Claude Sonnet 5 barely verified and reached 288 units per million tokens at span 4, 1.7 times its single agent (168), with perfect quality (spans 2, 8 and 16: 245, 247, 247). In our tasks subordinates almost never erred, so DeepSeek's checking was redundant in hindsight; where subordinates err more, the same propensity may pay. Verification propensity is neither good nor bad in itself; what matters is its fit with subordinate reliability.
+
+\subsection{Theory versus observation}
+
+Plugging Qwen-9B's estimates ($\lambda=0.0083$, $\gamma=2.0$, $\theta\approx0.08$ report-equivalents) into the model with $\omega=0$ predicts an efficiency-optimal span of about 43, far above the observed 8. Comparing subordinates' mean tokens at $n=8$ (four reports each) and $n=16$ (two each) separates a fixed per-subordinate overhead of about 1.5--2.6 report-equivalents across models (Qwen-9B about 2.6, DeepSeek about 2.0); with $\omega=2$--3 the prediction falls to 14--16. The model gets the direction right and, with fixed overhead, the order of magnitude, but still overpredicts by about a factor of two---plausibly because the manager's context accumulates reports, making per-subordinate cost superlinear in $n$ rather than linear as assumed.
+
+% ==================================================================
+\section{Discussion}
+
+\paragraph{Verification, not AI, sets the width.} Classical theory locates the limit of the span in attention and coaching. AI removes coaching but amplifies verification, and how much a manager verifies depends largely on the managing model. Corollary~1 states this as a testable inequality; holding the model fixed and changing only verification moved the inequality from failing to holding and hierarchy from loss to profit.
+
+\paragraph{Wider, but not unboundedly.} Where significant, efficiency peaks at spans of 9--11, roughly twice the human median, not tens or hundreds. Fixed per-subordinate overhead and accumulating managerial context are the AI-era counterparts of the cost of helping with problems in \citet{garicano2000}.
+
+\paragraph{Layers are conditional.} Proposition~5 says layers are necessary only with lossy relaying, large scale and tight context. Our setting had none of these, and depth only added cost. ``AI organizations still need hierarchy'' is not a general conclusion; it depends on scale and relay loss.
+
+\paragraph{Practice.} Treat verification as an explicit design parameter rather than leaving it to the managing model; when choosing a manager model, consider its verification propensity, whose cost effect can exceed differences in per-token price; on decomposable work, start around eight subordinates; on non-decomposable work, try a single agent first, though this varies by model; and do not add layers for their own sake at small scale.
+
+\paragraph{Limitations.} (1) Ceiling effects: outside Qwen-9B, models almost never erred, so quality-based predictions (Proposition~4, the rising branch of Proposition~6) are largely untested. (2) Three jobs per cell leave many tests underpowered. (3) One task domain. (4) Sixteen workers are far from context limits, so the regime of Proposition~5 was not tested. (5) Budget constraints limited Qwen-397B to parallel jobs and the frontier model to ten runs. (6) During the runs the output limit was mistakenly lowered from 16{,}000 to 8{,}000 tokens; all 86 affected runs were discarded and rerun (Appendix~B). (7) We observe differences in verification propensity but do not identify whether they stem from training, instruction following or risk assessment. (8) The comparison with the human benchmark contrasts an efficiency peak with an observed head count and does not measure the human side of condition~\eqref{eq:cond}; it is a reference point, not a test.
+
+\paragraph{Further work.} Harder tasks on which strong models also err; a crossed design of subordinate reliability and verification; 64 or more workers with an explicit context cap; prompt-robustness tests of verification propensity; and a model with fixed overhead and superlinear managerial cost.
+
+% ==================================================================
+\section{Conclusion}
+
+AI agents let spans of control widen, but only under a condition: the verification cost an AI manager adds must be smaller than the coaching cost it saves plus its subordinates' advantage in self-sufficiency. Our experiment supports the condition. With the model held fixed, managers that redid their subordinates' work made every hierarchy unprofitable; managers that did not reached 1.45 times single-agent efficiency at span 8. When the condition holds, the optimal span is about 8--11, roughly twice that of human managers, and whether it holds is largely a trait of the managing model. For firms deploying AI agents at scale, the question to manage is less how many agents one agent can manage than how a managing agent treats its subordinates' work.
+
+% ==================================================================
+\section*{Code and data availability}
+Code, prompts, task generators, configuration files, the pre-run analysis plan with its change log, run-level results and analysis scripts are at \url{https://github.com/zoulei2000-ai/piecerate} (subpackage \texttt{piecerate/span}, results under \texttt{results/span\_lite\_*}). Full agent trajectories are archived with this preprint.
+
+\section*{Use of AI assistance}
+Claude (Anthropic) took part in topic development; drafted the model, propositions and proofs; wrote the experiment code, tests and analysis scripts; operated the experimental runs with the author's authorization, including launching, monitoring, resuming and handling failures; produced the estimates, tests and figures; and drafted the manuscript, whose references were checked against online sources. The output-limit incident in Appendix~B occurred while Claude was operating the runs. The DeepSeek, Qwen and Claude Sonnet models acting as workers and managers in the experiment are objects of study, not research tools. The author defined the research question, chose the theoretical framework, made the design decisions, reviewed all derivations, code and results, and takes responsibility for all content.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+% ==================================================================
+\appendix
+\section{Proofs}
+
+\paragraph{Proposition 1.} $F'(n)=(1-\gamma)\varphi^{\gamma}n^{-\gamma}+\gamma\theta(b+\theta n)^{\gamma-1}$ and $F''(n)=\gamma(\gamma-1)\varphi^{\gamma}n^{-\gamma-1}+\gamma(\gamma-1)\theta^2(b+\theta n)^{\gamma-2}>0$, so $F$ is strictly convex; $F'\to-\infty$ as $n\to0$ and $F'>0$ for large $n$, giving a unique interior minimum. By the implicit function theorem $dn^{*}/d\varphi=-(\partial F'/\partial\varphi)/F''$; with $b=1-\varphi$, $\partial F'/\partial\varphi=\gamma(1-\gamma)\varphi^{\gamma-1}n^{-\gamma}-\gamma(\gamma-1)\theta(b+\theta n)^{\gamma-2}<0$, so $dn^{*}/d\varphi>0$. Likewise $\partial F'/\partial\theta=\gamma(b+\theta n)^{\gamma-1}+\gamma(\gamma-1)\theta n(b+\theta n)^{\gamma-2}>0$, so $dn^{*}/d\theta<0$. $\bar n(C)$ is linear in $C$. \hfill$\square$
+
+\paragraph{Corollary 1.} $n^{*}$ is strictly decreasing in $\theta$, so $n_A^{*}>n_H^{*}$ iff $\theta_A<\theta_H$, which rearranges to~\eqref{eq:cond}. \hfill$\square$
+
+\paragraph{Proposition 2.} With $\gamma=2$, $\varphi=1$: $F=1/n+\theta^2n^2$, $F'=-1/n^2+2\theta^2n=0$ gives $n^3=1/(2\theta^2)$, and substituting gives $F^{*}=\tfrac32(2\theta^2)^{1/3}$, which is below one iff $\theta<(2/3)^{3/2}/\sqrt2$. \hfill$\square$
+
+\paragraph{Proposition 3.} As $\varphi\to0$ the first term vanishes and $(1+\theta n)^{\gamma}>1$ for all $\theta>0$, $n\ge1$; continuity gives the threshold. \hfill$\square$
+
+\paragraph{Proposition 4.} $d\ln E/dn=-\lambda F'(n)-\omega/(1+b+\omega n)$. At $n_Q^{*}$, $F'=0$ and the derivative is negative, so $n_E^{*}<n_Q^{*}$. As $n\to0$, $-\lambda F'\to+\infty$ (for $\varphi>0$); for large $n$ the derivative is negative; quasi-concavity gives the inverted U. Since $\partial(d\ln E/dn)/\partial\omega=-1/(1+b+\omega n)^2<0$, $n_E^{*}$ decreases in $\omega$. \hfill$\square$
+
+\paragraph{Proposition 5.} Maximizing $\Phi$ means minimizing $g(n)=(\alpha+\eta n)/\ln n$; $g'(n)=0$ reduces to $n(\ln n-1)=\alpha/\eta$, whose left side is strictly increasing for $n>e$, so the solution is unique, increasing in $\alpha/\eta$ and independent of $N$. If $N>n_\Phi^{*}$, $g$ is increasing to the right of $n_\Phi^{*}$, so $g(N)>g(n_\Phi^{*})$ and the flat structure $n=N$ is not optimal; $L^{*}=\ln N/\ln n_\Phi^{*}$ grows with $\ln N$. \hfill$\square$
+
+\paragraph{Proposition 6.} $\Delta(0)=0$, $\Delta\to0$ as $\lambda\to\infty$, and $\Delta>0$ for $\lambda>0$ since $F^{*}<1$. $\Delta'(\lambda)=-F^{*}e^{-\lambda F^{*}}+e^{-\lambda}=0$ gives $e^{-\lambda(1-F^{*})}=F^{*}$, i.e.\ the unique $\lambda^{\dagger}=-\ln F^{*}/(1-F^{*})$. \hfill$\square$
+
+\section{Pre-registration and deviations}
+
+The analysis plan was written before the main runs (a Markdown file under \texttt{configs/} in the repository, in Chinese, with a dated change log). Deviations:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{30 Nov 2026, before the main runs.} Switched to a reduced design for cost reasons: DeepSeek V4.1 Flash as the main model and Qwen3.5 tiers instead of three frontier models; smaller jobs.
+\item \emph{30 Nov, after the pilot.} Numeric fields written as strings are parsed before comparison; an incomplete deliverable is returned once for completion (completeness only, not correctness).
+\item \emph{30 Nov, after the pilot.} The main experiment's verification conditions became \{free, none\}, because DeepSeek managers re-read almost all reports in the free condition.
+\item \emph{30 Nov, during the runs.} The output limit was mistakenly lowered from 16{,}000 to 8{,}000 tokens to reduce credit reservations, truncating some outputs. All 86 runs whose trajectories contained a truncation were discarded and rerun at 16{,}000; runs without truncation were unaffected and kept.
+\item \emph{1 Dec.} For cost reasons Qwen3.5-397B was run on parallel jobs only; H4 compares capability tiers on parallel jobs.
+\end{enumerate}
+
+\end{document}

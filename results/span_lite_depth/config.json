@@ -1,0 +1,49 @@
+{
+  "_说明": "阶段三·多层结构（H3）：执行层固定 16 个 Agent，比较 (16,1)、(4,2)、(2,4)，外加单 Agent。parallel 任务 K=32。12 个单元。精简版（低成本方案）。所有模型 ID 已在 OpenRouter 核对存在；require_parameters 让 OpenRouter 只把请求路由到支持工具调用的服务商。Qwen 三档统一 reasoning effort=low，保证档位之间只有模型大小不同。",
+  "out_dir": "results/span_lite_depth",
+  "seed": 11,
+  "reps": 3,
+  "workers": 6,
+  "max_turns": 120,
+  "budget_usd": 15,
+  "families": [
+    {
+      "family": "parallel",
+      "K": 32
+    }
+  ],
+  "orgs": [
+    {
+      "span": 0,
+      "depth": 0
+    },
+    {
+      "span": 16,
+      "depth": 1
+    },
+    {
+      "span": 4,
+      "depth": 2
+    },
+    {
+      "span": 2,
+      "depth": 4
+    }
+  ],
+  "verify": [
+    "free"
+  ],
+  "agents": [
+    {
+      "name": "deepseek-v4.1-flash",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        }
+      },
+      "max_tokens": 8000
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "_说明": "试点 2：修正评分口径和交付完整性检查后复查；K 提高到 32，并比较 free 与 none 两种核验方式下主管的行为。",
+  "out_dir": "results/span_lite_pilot2",
+  "seed": 98,
+  "reps": 2,
+  "workers": 6,
+  "max_turns": 120,
+  "budget_usd": 5,
+  "families": [
+    {
+      "family": "parallel",
+      "K": 32
+    },
+    {
+      "family": "chain",
+      "pool": 24,
+      "length": 6
+    }
+  ],
+  "orgs": [
+    {
+      "span": 0,
+      "depth": 0
+    },
+    {
+      "span": 4,
+      "depth": 1,
+      "families": [
+        "parallel"
+      ]
+    },
+    {
+      "span": 16,
+      "depth": 1,
+      "families": [
+        "parallel"
+      ]
+    }
+  ],
+  "verify": [
+    "free",
+    "none"
+  ],
+  "agents": [
+    {
+      "name": "deepseek-v4.1-flash",
+      "backend": "llm",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "extra_body": {
+        "provider": {
+          "require_parameters": true
+        }
+      }
+    }
+  ]
+}

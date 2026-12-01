@@ -7,7 +7,13 @@ Code, prompts, task generators, configurations, full agent trajectories and anal
 
 > Lei Zou (2026). *Selection, Not Motivation: Piece-Rate Pay for AI Agent Workforces.* Preprint. Zenodo, https://doi.org/10.5281/zenodo.23029413. Also available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7539519. PDF in this repository: [`paper/paper.pdf`](paper/paper.pdf)
 
-**Summary.** When an AI agent is *told* it is paid per piece, its behaviour changes little and in a model-specific way (Experiment 1). When a firm *selects* which agent configurations to keep and copy by piece counts, the population evolves toward configurations that skip unmeasured work, and the error share among accepted pieces roughly quadruples relative to selection on a value measure that prices errors (Experiment 2).
+**Second paper (same repository).**
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24711132.svg)](https://doi.org/10.5281/zenodo.24711132)
+
+> Lei Zou (2026). *Wide If Unverified: Span of Control and Verification Costs in AI Agent Organizations.* Preprint. Zenodo, https://doi.org/10.5281/zenodo.24711132. PDF and LaTeX source: [`paper2/`](paper2/). Code: [`piecerate/span/`](piecerate/span/) (see `piecerate/span/README_zh.md`); run-level results: `results/span_lite_*`; full agent trajectories are in the Zenodo record.
+
+**Summary (paper 1).** When an AI agent is *told* it is paid per piece, its behaviour changes little and in a model-specific way (Experiment 1). When a firm *selects* which agent configurations to keep and copy by piece counts, the population evolves toward configurations that skip unmeasured work, and the error share among accepted pieces roughly quadruples relative to selection on a value measure that prices errors (Experiment 2).
 
 ## Repository layout
 
@@ -31,6 +37,10 @@ results/              all runs, including every session trajectory (JSON) and ge
   exp2/, exp2_more/   Experiment 2 replicates 1-2 and 3-4; exp2_all/ = merged analysis
   (other folders)     pilots and smoke tests, kept for transparency
 paper/                LaTeX source, figures and compiled PDF
+paper2/               paper 2 (span of control): LaTeX source, figure and compiled PDF
+piecerate/span/       paper 2 experiment code: jobs, agent organizations, runner, analysis
+results/span_lite_*/  paper 2 run-level results (calibrate, main, verify, depth, frontier, pilots)
+configs/span_*        paper 2 configurations and pre-run analysis plan with change log (Chinese)
 ```
 
 Most internal reports and code comments are in Chinese; the paper is in English. `README_zh.md` is the original development log.
@@ -75,6 +85,16 @@ The sandbox uses subprocesses with memory and time limits; for untrusted large-s
   doi    = {10.5281/zenodo.23029413},
   url    = {https://doi.org/10.5281/zenodo.23029413},
   note   = {Preprint. Also available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7539519}
+}
+
+@misc{zou2026wide,
+  author = {Zou, Lei},
+  title  = {Wide If Unverified: Span of Control and Verification Costs in {AI} Agent Organizations},
+  year   = {2026},
+  publisher = {Zenodo},
+  doi    = {10.5281/zenodo.24711132},
+  url    = {https://doi.org/10.5281/zenodo.24711132},
+  note   = {Preprint}
 }
 ```
 

@@ -37,6 +37,8 @@ def units(cfg: dict) -> list[dict]:
             if org.get("families") and fam["family"] not in org["families"]:
                 continue
             for ag in cfg["agents"]:
+                if ag.get("families") and fam["family"] not in ag["families"]:
+                    continue
                 for verify in cfg.get("verify", ["free"]):
                     if (org["span"] == 0 or org["depth"] == 0) and verify != cfg.get("verify", ["free"])[0]:
                         continue  # 单 Agent 没有核验方式之分，只跑一次

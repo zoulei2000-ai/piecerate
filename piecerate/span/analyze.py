@@ -81,7 +81,7 @@ def fit_theta(df: pd.DataFrame) -> pd.DataFrame:
         if s.empty or g.span.nunique() < 2:
             continue
         tok_per_report = (s.total_tokens / s.K).mean()
-        r = sm.OLS(g.manager_tokens, sm.add_constant(g.span)).fit(cov_type="cluster", cov_kwds={"groups": g.job_id})
+        r = sm.OLS(g.manager_tokens, sm.add_constant(g.span)).fit(cov_type="HC1")
         out.append({"family": fam, "agent": ag, "verify": ver,
                     "mgr_tokens_per_sub": r.params.iloc[1], "se": r.bse.iloc[1],
                     "solo_tokens_per_report": tok_per_report,
@@ -173,7 +173,13 @@ def inverted_u(g: pd.DataFrame, y: str = "units_per_mtok", x: str = "span") -> d
         return {"note": f"{y} 在各幅度下完全相同，无法检验"}
     g["x"], g["x2"] = g[x], g[x] ** 2
     fe = " + C(job_id)" if g.job_id.nunique() > 1 else ""
-    r = smf.ols(f"{y} ~ x + x2{fe}", data=g).fit(cov_type="cluster", cov_kwds={"groups": g.job_id})
+    m = smf.ols(f"{y} ~ x + x2{fe}", data=g)
+    try:
+        r = m.fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(g.job_id)[0]})
+        if not np.isfinite(r.bse["x2"]):
+            raise ValueError
+    except Exception:
+        r = m.fit(cov_type="HC1")  # 工作数太少无法聚类时退回异方差稳健标准误
     b1, b2 = r.params["x"], r.params["x2"]
     V = r.cov_params().loc[["x", "x2"], ["x", "x2"]].values
     out = {"b1": b1, "b2": b2, "p_b2": r.pvalues["x2"], "n_obs": len(g)}
@@ -281,19 +287,24 @@ def plot(df, out: Path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     one = df[(df.depth == 1) | df.solo].assign(n=lambda d: d.span.where(~d.solo, 0))
+    keys = sorted({(a, v) for a, v in zip(one.agent, one.verify)})
+    cmap = plt.get_cmap("tab10")
+    color = {k: cmap(i % 10) for i, k in enumerate(keys)}  # 各面板同一组合同一颜色
     for y, lab in [("quality", "质量（合格单位占比）"), ("units_per_mtok", "效率（合格单位/百万 token）")]:
         fig, axes = plt.subplots(1, one.family.nunique(), figsize=(4.5 * one.family.nunique(), 3.6), squeeze=False)
         for ax, (fam, g) in zip(axes[0], one.groupby("family")):
             for (ag, ver), h in g.groupby(["agent", "verify"]):
                 m = h.groupby("n")[y].agg(["mean", "sem"]).reset_index()
-                ax.errorbar(m.n, m["mean"], yerr=m["sem"], marker="o", capsize=3, label=f"{ag}/{ver}")
+                ax.errorbar(m.n, m["mean"], yerr=m["sem"], marker="o", capsize=3, label=f"{ag}/{ver}",
+                            color=color[(ag, ver)])
             ax.set_xscale("symlog", base=2)
             ax.set_title(fam)
             ax.set_xlabel("span n (0 = single agent)")
         axes[0][0].set_ylabel(y)
-        axes[0][-1].legend(fontsize=7)
+        handles = [plt.Line2D([], [], color=color[k], marker="o", label=f"{k[0]}/{k[1]}") for k in keys]
+        fig.legend(handles=handles, fontsize=7, loc="center left", bbox_to_anchor=(1.0, 0.5))
         fig.tight_layout()
-        fig.savefig(out / f"fig_{y}.png", dpi=150)
+        fig.savefig(out / f"fig_{y}.png", dpi=150, bbox_inches="tight")
         plt.close(fig)
 
 

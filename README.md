@@ -10,8 +10,9 @@ Code, prompts, task generators, configurations, full agent trajectories and anal
 **Second paper (same repository).**
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24711132.svg)](https://doi.org/10.5281/zenodo.24711132)
+[![SSRN](https://img.shields.io/badge/SSRN-7774439-blue)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7774439)
 
-> Lei Zou (2026). *Wide If Unverified: Span of Control and Verification Costs in AI Agent Organizations.* Preprint. Zenodo, https://doi.org/10.5281/zenodo.24711132. PDF and LaTeX source: [`paper2/`](paper2/). Code: [`piecerate/span/`](piecerate/span/) (see `piecerate/span/README_zh.md`); run-level results: `results/span_lite_*`; full agent trajectories are in the Zenodo record.
+> Lei Zou (2026). *Wide If Unverified: Span of Control and Verification Costs in AI Agent Organizations.* Preprint. Zenodo, https://doi.org/10.5281/zenodo.24711132. Also available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7774439. PDF and LaTeX source: [`paper2/`](paper2/). Code: [`piecerate/span/`](piecerate/span/) (see `piecerate/span/README_zh.md`); run-level results: `results/span_lite_*`; full agent trajectories are in the Zenodo record.
 
 **Summary (paper 1).** When an AI agent is *told* it is paid per piece, its behaviour changes little and in a model-specific way (Experiment 1). When a firm *selects* which agent configurations to keep and copy by piece counts, the population evolves toward configurations that skip unmeasured work, and the error share among accepted pieces roughly quadruples relative to selection on a value measure that prices errors (Experiment 2).
 
@@ -94,7 +95,7 @@ The sandbox uses subprocesses with memory and time limits; for untrusted large-s
   publisher = {Zenodo},
   doi    = {10.5281/zenodo.24711132},
   url    = {https://doi.org/10.5281/zenodo.24711132},
-  note   = {Preprint}
+  note   = {Preprint. Also available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7774439}
 }
 ```
 
